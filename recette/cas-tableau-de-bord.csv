@@ -1,0 +1,20 @@
+id;user_story;regle;cas;controle;resultat_attendu
+CTB-01;US-11;CC-01;Le nom du payeur est celui du tiers, le compte n'est pas celui de sa fiche;nom_juste;Signalé CC-01, le lettrage ne change pas
+CTB-02;US-11;CC-02;Ni le nom ni le compte du payeur ne sont dans le référentiel;compte_inconnu;Signalé CC-02, avec ou sans facture reliée
+CTB-03;US-11;CC-01, CC-02;Le nom du relevé est en majuscules, celui du référentiel non, avec accents et formes juridiques;pas_de_fausse_alerte;Aucun autre encaissement signalé
+CTB-04;US-11;CC-01;Le compte est celui d'un tiers, le nom du payeur est un autre;compte_juste;Signalé CC-01 sur ce tiers
+CTB-05;US-11;CC-01;Ni référence ni compte connu, mais le nom est celui d'un tiers;rattache_par_nom;Rattaché au tiers par son nom, signalé CC-01
+CTB-06;US-12, US-13;Q02, A06;Fiches en double et dossiers KYC expirés ou bloqués;fiches;Les mêmes tiers que dans le référentiel, y compris ceux qui n'ont rien payé
+CTB-07;US-14;;Chaque ligne de la file de travail est un écart, une seule fois;ecarts;Mêmes paiements, et la part sans facture est égale à « en attente »
+CTB-08;US-07;A01;Un paiement partiel dont le solde est arrivé ensuite;clos;Écart clos, tous les autres restent ouverts
+CTB-09;US-14;;Un écart de 30 jours, puis de 31 jours;anciennete;Pas encore ancien à 30 jours, ancien à 31
+CTB-10;US-10;A07, A07B;Écarts sans explication : aucune facture certaine ni probable;inexpliques;Les anomalies A07 et A07B, et elles seules
+CTB-11;US-14;;Les relevés arrivent un par un;un_par_un;La page change à chaque relevé et reste égale aux rapports
+CTB-12;US-14;;Le traitement est relancé sans rien de neuf;sans_rien_de_neuf;Aucun fichier ne change, à l'octet près
+CTB-13;US-01;;Un quatrième relevé est déposé, avec un nom de fichier qui passe avant les autres;quatrieme_releve;La page passe à la nouvelle date, les résultats des trois premiers mois ne changent pas
+CTB-14;US-01;;Le relevé déposé ne donne pas sa période, un champ facultatif du camt.053;sans_periode;La page prend la dernière date comptable du relevé
+CTB-15;US-02;CR-03;Un relevé refusé se trouve dans le dossier;releve_refuse;La page le dit en tête, ses autres chiffres ne bougent pas
+CTB-16;US-14;;Chaque chiffre de la page est faussé exprès;page_truquee;Le contrôle les signale tous, et signale un chiffre ajouté sans marque
+CTB-17;US-14;;La page est ouverte sans réseau;autonome;Un seul fichier, ni script, ni image, ni adresse extérieure
+CTB-18;US-11;CC-01;La facture d'un tiers est payée par un autre tiers connu;autre_tiers;Facture lettrée comme avant, paiement signalé CC-01 avec le numéro de l'autre fiche
+CTB-19;US-07, US-11, US-12;A01, A05, A06;La consigne écrite sur chaque ligne de la file de travail;consigne;Pas de relance si le solde est arrivé, la conformité d'abord si le KYC est en cause, le compte à faire confirmer s'il diffère

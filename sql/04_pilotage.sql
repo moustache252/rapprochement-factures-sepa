@@ -45,9 +45,12 @@ FROM v_facture_etat
 WHERE reste_cents > 0
 GROUP BY tranche_retard;
 
--- File de travail : tout ce qui demande une action humaine, une ligne par écriture
+-- File de travail : tout ce qui demande une action humaine, une ligne par écriture.
+--   statut : « clos » quand les données montrent que c'est réglé (paiement partiel dont la facture a été soldée depuis), sinon « ouvert »
+--   action : la consigne donnée à l'équipe. La conformité décide d'abord ; vient ensuite l'action de l'anomalie ou de la proposition, puis celle du compte.
 DROP VIEW IF EXISTS v_file_de_travail;
 CREATE VIEW v_file_de_travail AS
+WITH ligne AS (
 SELECT p.paiement_id, p.date_comptable, p.montant_cents, p.payeur_nom, p.payeur_iban,
        COALESCE(p.reference_structuree, p.libelle) AS reference_ou_libelle,
        r.code,
@@ -57,12 +60,25 @@ SELECT p.paiement_id, p.date_comptable, p.montant_cents, p.payeur_nom, p.payeur_
             ELSE 'Comptabilité clients' END AS equipe,
        r.detail,
        (SELECT group_concat(s.detail, ' | ') FROM signalement s WHERE s.paiement_id = p.paiement_id) AS detail_signalements,
-       m.action
+       CASE WHEN m.famille IN ('Anomalie', 'Proposition') THEN m.action END AS action_motif,
+       (SELECT a.action FROM signalement s JOIN motif a ON a.code = s.code WHERE s.paiement_id = p.paiement_id AND s.code = 'A06') AS action_conformite,
+       (SELECT a.action FROM signalement s JOIN motif a ON a.code = s.code WHERE s.paiement_id = p.paiement_id AND s.code = 'A05') AS action_compte,
+       CASE WHEN r.code = 'A01'
+             AND NOT EXISTS (SELECT 1 FROM signalement s WHERE s.paiement_id = p.paiement_id)
+             AND NOT EXISTS (SELECT 1 FROM lien l JOIN v_facture_etat f ON f.facture_id = l.facture_id
+                             WHERE l.paiement_id = p.paiement_id AND f.reste_cents > 0)
+            THEN 'clos' ELSE 'ouvert' END AS statut
 FROM paiement p
 JOIN resultat r ON r.paiement_id = p.paiement_id
 JOIN motif m ON m.code = r.code
 WHERE m.famille IN ('Anomalie', 'Proposition')
-   OR EXISTS (SELECT 1 FROM signalement s WHERE s.paiement_id = p.paiement_id);
+   OR EXISTS (SELECT 1 FROM signalement s WHERE s.paiement_id = p.paiement_id)
+)
+SELECT paiement_id, date_comptable, montant_cents, payeur_nom, payeur_iban, reference_ou_libelle, code, motif, signalements, equipe,
+       detail, detail_signalements, statut,
+       CASE WHEN statut = 'clos' THEN 'Aucune : facture soldée depuis par un autre paiement'
+            ELSE rtrim(COALESCE(action_conformite || ' ; ', '') || COALESCE(action_motif || ' ; ', '') || COALESCE(action_compte, ''), ' ;') END AS action
+FROM ligne;
 
 -- Indicateurs par résultat, sur les encaissements (écritures au crédit)
 DROP VIEW IF EXISTS v_indicateurs;

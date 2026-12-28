@@ -1,0 +1,169 @@
+﻿facture_id;tiers_id;raison_sociale;date_echeance;montant_eur;lettre_eur;propose_eur;retenu_conformite_eur;reste_eur;etat;jours_retard;tranche_retard
+FAC-2026-00001;T0039;Ardvin Conseil AG;2026-10-01;15 711,29;0,00;0,00;0,00;15 711,29;ouverte;30;1 à 30 jours
+FAC-2026-00003;T0056;Nexban Restauration S.A.;2026-10-02;2 317,53;0,00;0,00;0,00;2 317,53;ouverte;29;1 à 30 jours
+FAC-2026-00004;T0026;Belsenvin Ingénierie S.à r.l.;2026-10-02;17 415,14;0,00;0,00;0,00;17 415,14;ouverte;29;1 à 30 jours
+FAC-2026-00014;T0039;Ardvin Conseil AG;2026-10-04;2 085,52;0,00;0,00;0,00;2 085,52;ouverte;27;1 à 30 jours
+FAC-2026-00016;T0015;Rosval Conseil SRL;2026-10-04;1 805,01;0,00;0,00;0,00;1 805,01;ouverte;27;1 à 30 jours
+FAC-2026-00022;T0041;Banfal Énergie SA;2026-10-04;1 954,86;0,00;0,00;1 954,86;1 954,86;ouverte;27;1 à 30 jours
+FAC-2026-00027;T0002;Gardal Ingénierie S.A.;2026-10-07;252,89;116,34;0,00;0,00;136,55;partiellement payée;24;1 à 30 jours
+FAC-2026-00030;T0055;Tivfalzel Transport GmbH;2026-10-07;17 221,57;10 498,23;0,00;0,00;6 723,34;partiellement payée;24;1 à 30 jours
+FAC-2026-00036;T0022;Vinost Santé SA;2026-10-07;3 474,01;0,00;0,00;0,00;3 474,01;ouverte;24;1 à 30 jours
+FAC-2026-00041;T0041;Banfal Énergie SA;2026-10-07;6 745,45;0,00;0,00;6 745,45;6 745,45;ouverte;24;1 à 30 jours
+FAC-2026-00044;T0041;Banfal Énergie SA;2026-10-07;1 794,49;0,00;0,00;1 794,49;1 794,49;ouverte;24;1 à 30 jours
+FAC-2026-00049;T0053;Tivroslum Ingénierie AG;2026-10-09;939,99;0,00;939,99;0,00;939,99;ouverte;22;1 à 30 jours
+FAC-2026-00050;T0058;Tivtor Logistique SA;2026-10-09;2 512,92;0,00;0,00;0,00;2 512,92;ouverte;22;1 à 30 jours
+FAC-2026-00051;T0006;Falsen Informatique SAS;2026-10-09;1 954,87;0,00;0,00;0,00;1 954,87;ouverte;22;1 à 30 jours
+FAC-2026-00061;T0031;Cormosard Santé SA;2026-10-11;268,68;127,81;0,00;0,00;140,87;partiellement payée;20;1 à 30 jours
+FAC-2026-00072;T0018;Valcor Santé GmbH;2026-10-14;923,94;409,06;0,00;0,00;514,88;partiellement payée;17;1 à 30 jours
+FAC-2026-00073;T0047;Torban Immobilier S.A.;2026-10-14;301,86;0,00;0,00;0,00;301,86;ouverte;17;1 à 30 jours
+FAC-2026-00074;T0051;Lumdalmer Industrie SAS;2026-10-14;3 398,22;0,00;0,00;0,00;3 398,22;ouverte;17;1 à 30 jours
+FAC-2026-00075;T0022;Vinost Santé SA;2026-10-14;6 781,96;0,00;0,00;0,00;6 781,96;ouverte;17;1 à 30 jours
+FAC-2026-00079;T0021;Kirtiv Construction S.à r.l.;2026-10-15;941,18;0,00;0,00;0,00;941,18;ouverte;16;1 à 30 jours
+FAC-2026-00084;T0035;Mergarzel Distribution SARL;2026-10-16;852,04;0,00;0,00;0,00;852,04;ouverte;15;1 à 30 jours
+FAC-2026-00086;T0014;Garban Distribution S.à r.l.;2026-10-17;4 586,70;0,00;0,00;0,00;4 586,70;ouverte;14;1 à 30 jours
+FAC-2026-00087;T0055;Tivfalzel Transport GmbH;2026-10-17;18 457,30;0,00;0,00;0,00;18 457,30;ouverte;14;1 à 30 jours
+FAC-2026-00091;T0031;Cormosard Santé SA;2026-10-18;7 051,73;0,00;0,00;0,00;7 051,73;ouverte;13;1 à 30 jours
+FAC-2026-00092;T0036;Belkir Ingénierie S.A.;2026-10-18;281,41;0,00;0,00;0,00;281,41;ouverte;13;1 à 30 jours
+FAC-2026-00096;T0056;Nexban Restauration S.A.;2026-10-21;2 940,18;0,00;0,00;0,00;2 940,18;ouverte;10;1 à 30 jours
+FAC-2026-00097;T0045;Cormosban Santé S.A.;2026-10-21;9 056,03;0,00;0,00;0,00;9 056,03;ouverte;10;1 à 30 jours
+FAC-2026-00098;T0014;Garban Distribution S.à r.l.;2026-10-21;4 701,03;0,00;0,00;0,00;4 701,03;ouverte;10;1 à 30 jours
+FAC-2026-00102;T0020;Merost Ingénierie SAS;2026-10-21;849,02;0,00;0,00;0,00;849,02;ouverte;10;1 à 30 jours
+FAC-2026-00103;T0011;Lumban Ingénierie SAS;2026-10-21;2 260,19;1 130,09;0,00;0,00;1 130,10;partiellement payée;10;1 à 30 jours
+FAC-2026-00104;T0042;Lumnex Santé SRL;2026-10-21;11 745,81;0,00;0,00;0,00;11 745,81;ouverte;10;1 à 30 jours
+FAC-2026-00106;T0039;Ardvin Conseil AG;2026-10-21;824,01;0,00;0,00;0,00;824,01;ouverte;10;1 à 30 jours
+FAC-2026-00107;T0041;Banfal Énergie SA;2026-10-21;1 724,41;0,00;0,00;1 724,41;1 724,41;ouverte;10;1 à 30 jours
+FAC-2026-00109;T0060;CORMOSARD SANTÉ SA;2026-10-21;2 947,41;0,00;0,00;0,00;2 947,41;ouverte;10;1 à 30 jours
+FAC-2026-00115;T0026;Belsenvin Ingénierie S.à r.l.;2026-10-22;7 694,24;0,00;0,00;0,00;7 694,24;ouverte;9;1 à 30 jours
+FAC-2026-00119;T0056;Nexban Restauration S.A.;2026-10-22;6 320,95;0,00;0,00;0,00;6 320,95;ouverte;9;1 à 30 jours
+FAC-2026-00122;T0007;Dalbel Ingénierie SAS;2026-10-22;2 290,38;0,00;2 290,38;0,00;2 290,38;ouverte;9;1 à 30 jours
+FAC-2026-00125;T0042;Lumnex Santé SRL;2026-10-23;1 613,58;0,00;0,00;0,00;1 613,58;ouverte;8;1 à 30 jours
+FAC-2026-00126;T0043;Ardmernex Restauration S.A.;2026-10-23;434,06;0,00;0,00;0,00;434,06;ouverte;8;1 à 30 jours
+FAC-2026-00128;T0002;Gardal Ingénierie S.A.;2026-10-23;407,74;0,00;0,00;0,00;407,74;ouverte;8;1 à 30 jours
+FAC-2026-00134;T0014;Garban Distribution S.à r.l.;2026-10-25;421,23;0,00;0,00;0,00;421,23;ouverte;6;1 à 30 jours
+FAC-2026-00135;T0051;Lumdalmer Industrie SAS;2026-10-28;9 811,44;0,00;9 811,44;0,00;9 811,44;ouverte;3;1 à 30 jours
+FAC-2026-00139;T0043;Ardmernex Restauration S.A.;2026-10-28;2 278,95;0,00;0,00;0,00;2 278,95;ouverte;3;1 à 30 jours
+FAC-2026-00140;T0053;Tivroslum Ingénierie AG;2026-10-28;2 741,40;0,00;0,00;0,00;2 741,40;ouverte;3;1 à 30 jours
+FAC-2026-00142;T0006;Falsen Informatique SAS;2026-10-28;10 195,40;0,00;0,00;0,00;10 195,40;ouverte;3;1 à 30 jours
+FAC-2026-00143;T0006;Falsen Informatique SAS;2026-10-28;2 178,38;0,00;0,00;0,00;2 178,38;ouverte;3;1 à 30 jours
+FAC-2026-00145;T0023;Senmos Ingénierie S.à r.l.;2026-10-28;2 410,79;0,00;0,00;0,00;2 410,79;ouverte;3;1 à 30 jours
+FAC-2026-00148;T0053;Tivroslum Ingénierie AG;2026-10-28;2 778,75;0,00;0,00;0,00;2 778,75;ouverte;3;1 à 30 jours
+FAC-2026-00149;T0060;CORMOSARD SANTÉ SA;2026-10-29;7 822,49;0,00;0,00;0,00;7 822,49;ouverte;2;1 à 30 jours
+FAC-2026-00157;T0051;Lumdalmer Industrie SAS;2026-10-31;3 602,79;0,00;0,00;0,00;3 602,79;ouverte;0;non échue
+FAC-2026-00158;T0026;Belsenvin Ingénierie S.à r.l.;2026-10-31;2 747,79;0,00;0,00;0,00;2 747,79;ouverte;0;non échue
+FAC-2026-00159;T0010;Lumdal Transport S.à r.l.;2026-10-31;2 042,43;0,00;0,00;0,00;2 042,43;ouverte;0;non échue
+FAC-2026-00160;T0006;Falsen Informatique SAS;2026-10-31;3 517,70;0,00;0,00;0,00;3 517,70;ouverte;0;non échue
+FAC-2026-00162;T0056;Nexban Restauration S.A.;2026-11-04;451,72;0,00;0,00;0,00;451,72;ouverte;0;non échue
+FAC-2026-00163;T0051;Lumdalmer Industrie SAS;2026-11-04;1 530,29;0,00;0,00;0,00;1 530,29;ouverte;0;non échue
+FAC-2026-00164;T0021;Kirtiv Construction S.à r.l.;2026-11-04;2 794,61;0,00;0,00;0,00;2 794,61;ouverte;0;non échue
+FAC-2026-00168;T0005;Merostban Énergie S.à r.l.;2026-11-04;1 279,55;696,97;0,00;0,00;582,58;partiellement payée;0;non échue
+FAC-2026-00170;T0056;Nexban Restauration S.A.;2026-11-04;630,85;0,00;0,00;0,00;630,85;ouverte;0;non échue
+FAC-2026-00171;T0043;Ardmernex Restauration S.A.;2026-11-04;1 947,64;0,00;0,00;0,00;1 947,64;ouverte;0;non échue
+FAC-2026-00172;T0041;Banfal Énergie SA;2026-11-05;7 437,54;0,00;0,00;0,00;7 437,54;ouverte;0;non échue
+FAC-2026-00173;T0006;Falsen Informatique SAS;2026-11-05;1 884,17;0,00;0,00;0,00;1 884,17;ouverte;0;non échue
+FAC-2026-00174;T0007;Dalbel Ingénierie SAS;2026-11-05;2 487,09;0,00;0,00;0,00;2 487,09;ouverte;0;non échue
+FAC-2026-00175;T0060;CORMOSARD SANTÉ SA;2026-11-05;8 887,01;0,00;0,00;0,00;8 887,01;ouverte;0;non échue
+FAC-2026-00177;T0033;Gartiv Informatique S.à r.l.;2026-11-05;1 521,53;0,00;0,00;0,00;1 521,53;ouverte;0;non échue
+FAC-2026-00179;T0027;Senfal Industrie S.à r.l.;2026-11-05;1 531,63;0,00;0,00;0,00;1 531,63;ouverte;0;non échue
+FAC-2026-00180;T0054;Bankir Transport SRL;2026-11-05;3 234,79;0,00;0,00;0,00;3 234,79;ouverte;0;non échue
+FAC-2026-00181;T0033;Gartiv Informatique S.à r.l.;2026-11-05;2 937,50;0,00;2 937,50;0,00;2 937,50;ouverte;0;non échue
+FAC-2026-00183;T0045;Cormosban Santé S.A.;2026-11-05;3 894,86;0,00;0,00;0,00;3 894,86;ouverte;0;non échue
+FAC-2026-00184;T0016;Dalard Énergie S.à r.l.;2026-11-06;586,58;0,00;0,00;0,00;586,58;ouverte;0;non échue
+FAC-2026-00185;T0039;Ardvin Conseil AG;2026-11-06;1 877,35;0,00;0,00;0,00;1 877,35;ouverte;0;non échue
+FAC-2026-00187;T0028;Ardgar Distribution SAS;2026-11-06;234,61;0,00;0,00;0,00;234,61;ouverte;0;non échue
+FAC-2026-00188;T0043;Ardmernex Restauration S.A.;2026-11-07;2 658,87;0,00;0,00;0,00;2 658,87;ouverte;0;non échue
+FAC-2026-00189;T0031;Cormosard Santé SA;2026-11-07;1 509,60;0,00;0,00;0,00;1 509,60;ouverte;0;non échue
+FAC-2026-00190;T0060;CORMOSARD SANTÉ SA;2026-11-07;8 994,73;0,00;0,00;0,00;8 994,73;ouverte;0;non échue
+FAC-2026-00192;T0033;Gartiv Informatique S.à r.l.;2026-11-07;15 205,30;0,00;15 205,30;0,00;15 205,30;ouverte;0;non échue
+FAC-2026-00193;T0019;Dalsen Logistique S.à r.l.;2026-11-07;5 005,53;0,00;0,00;0,00;5 005,53;ouverte;0;non échue
+FAC-2026-00194;T0042;Lumnex Santé SRL;2026-11-07;825,64;0,00;0,00;0,00;825,64;ouverte;0;non échue
+FAC-2026-00195;T0021;Kirtiv Construction S.à r.l.;2026-11-08;2 160,94;0,00;0,00;0,00;2 160,94;ouverte;0;non échue
+FAC-2026-00196;T0010;Lumdal Transport S.à r.l.;2026-11-08;506,18;0,00;0,00;0,00;506,18;ouverte;0;non échue
+FAC-2026-00197;T0006;Falsen Informatique SAS;2026-11-08;8 152,21;0,00;8 152,21;0,00;8 152,21;ouverte;0;non échue
+FAC-2026-00198;T0043;Ardmernex Restauration S.A.;2026-11-08;2 179,84;0,00;0,00;0,00;2 179,84;ouverte;0;non échue
+FAC-2026-00199;T0036;Belkir Ingénierie S.A.;2026-11-08;2 430,61;0,00;0,00;0,00;2 430,61;ouverte;0;non échue
+FAC-2026-00201;T0053;Tivroslum Ingénierie AG;2026-11-11;1 730,06;0,00;0,00;0,00;1 730,06;ouverte;0;non échue
+FAC-2026-00202;T0019;Dalsen Logistique S.à r.l.;2026-11-11;3 488,56;0,00;0,00;0,00;3 488,56;ouverte;0;non échue
+FAC-2026-00203;T0029;Vinkir Distribution S.A.;2026-11-11;1 561,66;0,00;0,00;0,00;1 561,66;ouverte;0;non échue
+FAC-2026-00204;T0017;Dalkir Santé SRL;2026-11-11;3 759,78;0,00;0,00;0,00;3 759,78;ouverte;0;non échue
+FAC-2026-00205;T0047;Torban Immobilier S.A.;2026-11-11;1 229,68;0,00;0,00;0,00;1 229,68;ouverte;0;non échue
+FAC-2026-00207;T0006;Falsen Informatique SAS;2026-11-11;213,01;0,00;0,00;0,00;213,01;ouverte;0;non échue
+FAC-2026-00208;T0021;Kirtiv Construction S.à r.l.;2026-11-11;1 012,07;0,00;0,00;0,00;1 012,07;ouverte;0;non échue
+FAC-2026-00209;T0059;Torkir Énergie S.à r.l.;2026-11-11;12 588,10;0,00;0,00;0,00;12 588,10;ouverte;0;non échue
+FAC-2026-00211;T0033;Gartiv Informatique S.à r.l.;2026-11-11;2 750,23;0,00;0,00;0,00;2 750,23;ouverte;0;non échue
+FAC-2026-00212;T0059;Torkir Énergie S.à r.l.;2026-11-11;1 539,32;0,00;0,00;0,00;1 539,32;ouverte;0;non échue
+FAC-2026-00213;T0014;Garban Distribution S.à r.l.;2026-11-11;2 783,64;0,00;0,00;0,00;2 783,64;ouverte;0;non échue
+FAC-2026-00214;T0060;CORMOSARD SANTÉ SA;2026-11-12;16 801,78;0,00;0,00;0,00;16 801,78;ouverte;0;non échue
+FAC-2026-00215;T0056;Nexban Restauration S.A.;2026-11-12;2 602,94;0,00;0,00;0,00;2 602,94;ouverte;0;non échue
+FAC-2026-00216;T0013;Garmos Informatique SA;2026-11-12;2 177,01;0,00;0,00;0,00;2 177,01;ouverte;0;non échue
+FAC-2026-00218;T0042;Lumnex Santé SRL;2026-11-12;3 081,82;0,00;0,00;0,00;3 081,82;ouverte;0;non échue
+FAC-2026-00219;T0031;Cormosard Santé SA;2026-11-13;7 535,94;0,00;0,00;0,00;7 535,94;ouverte;0;non échue
+FAC-2026-00220;T0022;Vinost Santé SA;2026-11-15;1 235,72;0,00;0,00;0,00;1 235,72;ouverte;0;non échue
+FAC-2026-00221;T0026;Belsenvin Ingénierie S.à r.l.;2026-11-15;2 523,77;0,00;0,00;0,00;2 523,77;ouverte;0;non échue
+FAC-2026-00222;T0060;CORMOSARD SANTÉ SA;2026-11-15;1 835,08;0,00;0,00;0,00;1 835,08;ouverte;0;non échue
+FAC-2026-00223;T0018;Valcor Santé GmbH;2026-11-18;2 859,53;0,00;0,00;0,00;2 859,53;ouverte;0;non échue
+FAC-2026-00224;T0060;CORMOSARD SANTÉ SA;2026-11-18;977,90;0,00;0,00;0,00;977,90;ouverte;0;non échue
+FAC-2026-00225;T0010;Lumdal Transport S.à r.l.;2026-11-18;2 756,05;0,00;0,00;0,00;2 756,05;ouverte;0;non échue
+FAC-2026-00226;T0041;Banfal Énergie SA;2026-11-18;15 788,86;0,00;0,00;0,00;15 788,86;ouverte;0;non échue
+FAC-2026-00227;T0050;Corbel Conseil SRL;2026-11-18;8 976,86;0,00;0,00;0,00;8 976,86;ouverte;0;non échue
+FAC-2026-00228;T0023;Senmos Ingénierie S.à r.l.;2026-11-18;2 218,42;0,00;0,00;0,00;2 218,42;ouverte;0;non échue
+FAC-2026-00229;T0058;Tivtor Logistique SA;2026-11-18;1 285,23;0,00;0,00;0,00;1 285,23;ouverte;0;non échue
+FAC-2026-00230;T0020;Merost Ingénierie SAS;2026-11-18;656,61;0,00;0,00;0,00;656,61;ouverte;0;non échue
+FAC-2026-00231;T0018;Valcor Santé GmbH;2026-11-18;14 260,32;0,00;0,00;0,00;14 260,32;ouverte;0;non échue
+FAC-2026-00232;T0021;Kirtiv Construction S.à r.l.;2026-11-18;689,53;0,00;0,00;0,00;689,53;ouverte;0;non échue
+FAC-2026-00233;T0006;Falsen Informatique SAS;2026-11-18;1 948,46;0,00;0,00;0,00;1 948,46;ouverte;0;non échue
+FAC-2026-00234;T0043;Ardmernex Restauration S.A.;2026-11-18;2 381,72;0,00;0,00;0,00;2 381,72;ouverte;0;non échue
+FAC-2026-00235;T0043;Ardmernex Restauration S.A.;2026-11-19;2 773,71;0,00;0,00;0,00;2 773,71;ouverte;0;non échue
+FAC-2026-00236;T0018;Valcor Santé GmbH;2026-11-20;1 105,94;0,00;0,00;0,00;1 105,94;ouverte;0;non échue
+FAC-2026-00237;T0043;Ardmernex Restauration S.A.;2026-11-20;2 412,61;0,00;0,00;0,00;2 412,61;ouverte;0;non échue
+FAC-2026-00238;T0006;Falsen Informatique SAS;2026-11-20;4 708,93;0,00;0,00;0,00;4 708,93;ouverte;0;non échue
+FAC-2026-00239;T0039;Ardvin Conseil AG;2026-11-20;2 696,78;0,00;0,00;0,00;2 696,78;ouverte;0;non échue
+FAC-2026-00241;T0045;Cormosban Santé S.A.;2026-11-21;7 106,09;0,00;0,00;0,00;7 106,09;ouverte;0;non échue
+FAC-2026-00242;T0021;Kirtiv Construction S.à r.l.;2026-11-21;1 187,00;0,00;0,00;0,00;1 187,00;ouverte;0;non échue
+FAC-2026-00243;T0014;Garban Distribution S.à r.l.;2026-11-21;17 118,94;0,00;0,00;0,00;17 118,94;ouverte;0;non échue
+FAC-2026-00244;T0047;Torban Immobilier S.A.;2026-11-21;14 813,12;0,00;0,00;0,00;14 813,12;ouverte;0;non échue
+FAC-2026-00245;T0049;Zelmos Immobilier S.A.;2026-11-21;2 387,56;0,00;0,00;0,00;2 387,56;ouverte;0;non échue
+FAC-2026-00246;T0020;Merost Ingénierie SAS;2026-11-22;2 762,74;0,00;0,00;0,00;2 762,74;ouverte;0;non échue
+FAC-2026-00247;T0008;Ostnex Construction SARL;2026-11-22;469,11;0,00;0,00;0,00;469,11;ouverte;0;non échue
+FAC-2026-00248;T0033;Gartiv Informatique S.à r.l.;2026-11-25;1 837,57;0,00;0,00;0,00;1 837,57;ouverte;0;non échue
+FAC-2026-00249;T0053;Tivroslum Ingénierie AG;2026-11-25;8 954,43;0,00;0,00;0,00;8 954,43;ouverte;0;non échue
+FAC-2026-00250;T0056;Nexban Restauration S.A.;2026-11-25;1 712,65;0,00;0,00;0,00;1 712,65;ouverte;0;non échue
+FAC-2026-00251;T0049;Zelmos Immobilier S.A.;2026-11-25;1 734,10;0,00;0,00;0,00;1 734,10;ouverte;0;non échue
+FAC-2026-00252;T0056;Nexban Restauration S.A.;2026-11-25;6 018,24;0,00;0,00;0,00;6 018,24;ouverte;0;non échue
+FAC-2026-00253;T0023;Senmos Ingénierie S.à r.l.;2026-11-25;479,00;0,00;0,00;0,00;479,00;ouverte;0;non échue
+FAC-2026-00254;T0053;Tivroslum Ingénierie AG;2026-11-25;3 250,04;0,00;0,00;0,00;3 250,04;ouverte;0;non échue
+FAC-2026-00255;T0007;Dalbel Ingénierie SAS;2026-11-25;1 020,18;0,00;0,00;0,00;1 020,18;ouverte;0;non échue
+FAC-2026-00256;T0058;Tivtor Logistique SA;2026-11-25;14 941,02;0,00;0,00;0,00;14 941,02;ouverte;0;non échue
+FAC-2026-00257;T0015;Rosval Conseil SRL;2026-11-25;871,93;0,00;0,00;0,00;871,93;ouverte;0;non échue
+FAC-2026-00258;T0026;Belsenvin Ingénierie S.à r.l.;2026-11-25;8 308,60;0,00;0,00;0,00;8 308,60;ouverte;0;non échue
+FAC-2026-00259;T0007;Dalbel Ingénierie SAS;2026-11-25;2 493,58;0,00;0,00;0,00;2 493,58;ouverte;0;non échue
+FAC-2026-00260;T0039;Ardvin Conseil AG;2026-11-26;17 966,62;0,00;0,00;0,00;17 966,62;ouverte;0;non échue
+FAC-2026-00261;T0010;Lumdal Transport S.à r.l.;2026-11-26;1 168,27;0,00;0,00;0,00;1 168,27;ouverte;0;non échue
+FAC-2026-00262;T0060;CORMOSARD SANTÉ SA;2026-11-26;1 011,17;0,00;0,00;0,00;1 011,17;ouverte;0;non échue
+FAC-2026-00263;T0013;Garmos Informatique SA;2026-11-26;1 784,56;0,00;0,00;0,00;1 784,56;ouverte;0;non échue
+FAC-2026-00264;T0039;Ardvin Conseil AG;2026-11-26;1 196,23;0,00;0,00;0,00;1 196,23;ouverte;0;non échue
+FAC-2026-00265;T0016;Dalard Énergie S.à r.l.;2026-11-26;582,85;0,00;0,00;0,00;582,85;ouverte;0;non échue
+FAC-2026-00266;T0047;Torban Immobilier S.A.;2026-11-26;2 050,22;0,00;0,00;0,00;2 050,22;ouverte;0;non échue
+FAC-2026-00267;T0059;Torkir Énergie S.à r.l.;2026-11-26;2 906,33;0,00;0,00;0,00;2 906,33;ouverte;0;non échue
+FAC-2026-00268;T0033;Gartiv Informatique S.à r.l.;2026-11-26;2 153,11;0,00;0,00;0,00;2 153,11;ouverte;0;non échue
+FAC-2026-00269;T0049;Zelmos Immobilier S.A.;2026-11-26;467,01;0,00;0,00;0,00;467,01;ouverte;0;non échue
+FAC-2026-00270;T0019;Dalsen Logistique S.à r.l.;2026-11-26;7 331,16;0,00;0,00;0,00;7 331,16;ouverte;0;non échue
+FAC-2026-00271;T0018;Valcor Santé GmbH;2026-11-26;8 658,60;0,00;0,00;0,00;8 658,60;ouverte;0;non échue
+FAC-2026-00272;T0056;Nexban Restauration S.A.;2026-11-27;582,87;0,00;0,00;0,00;582,87;ouverte;0;non échue
+FAC-2026-00273;T0051;Lumdalmer Industrie SAS;2026-11-27;1 431,93;0,00;0,00;0,00;1 431,93;ouverte;0;non échue
+FAC-2026-00274;T0016;Dalard Énergie S.à r.l.;2026-11-27;4 379,90;0,00;0,00;0,00;4 379,90;ouverte;0;non échue
+FAC-2026-00275;T0009;Lumtiv Distribution SA;2026-11-27;536,65;0,00;0,00;0,00;536,65;ouverte;0;non échue
+FAC-2026-00276;T0029;Vinkir Distribution S.A.;2026-11-27;1 612,42;0,00;0,00;0,00;1 612,42;ouverte;0;non échue
+FAC-2026-00277;T0023;Senmos Ingénierie S.à r.l.;2026-11-28;8 157,82;0,00;0,00;0,00;8 157,82;ouverte;0;non échue
+FAC-2026-00278;T0021;Kirtiv Construction S.à r.l.;2026-11-28;2 717,81;0,00;0,00;0,00;2 717,81;ouverte;0;non échue
+FAC-2026-00279;T0060;CORMOSARD SANTÉ SA;2026-11-28;2 909,71;0,00;0,00;0,00;2 909,71;ouverte;0;non échue
+FAC-2026-00280;T0051;Lumdalmer Industrie SAS;2026-11-28;4 610,31;0,00;0,00;0,00;4 610,31;ouverte;0;non échue
+FAC-2026-00281;T0039;Ardvin Conseil AG;2026-11-28;16 584,07;0,00;0,00;0,00;16 584,07;ouverte;0;non échue
+FAC-2026-00282;T0059;Torkir Énergie S.à r.l.;2026-11-28;620,28;0,00;0,00;0,00;620,28;ouverte;0;non échue
+FAC-2026-00283;T0021;Kirtiv Construction S.à r.l.;2026-11-28;1 040,30;0,00;0,00;0,00;1 040,30;ouverte;0;non échue
+FAC-2026-00284;T0042;Lumnex Santé SRL;2026-11-28;875,63;0,00;0,00;0,00;875,63;ouverte;0;non échue
+FAC-2026-00285;T0006;Falsen Informatique SAS;2026-11-28;2 757,00;0,00;0,00;0,00;2 757,00;ouverte;0;non échue
+FAC-2026-00286;T0013;Garmos Informatique SA;2026-11-29;6 293,17;0,00;0,00;0,00;6 293,17;ouverte;0;non échue
+FAC-2026-00287;T0039;Ardvin Conseil AG;2026-11-29;2 536,71;0,00;0,00;0,00;2 536,71;ouverte;0;non échue
+FAC-2026-00288;T0045;Cormosban Santé S.A.;2026-11-29;4 281,29;0,00;0,00;0,00;4 281,29;ouverte;0;non échue
+FAC-2026-00289;T0043;Ardmernex Restauration S.A.;2026-11-29;1 638,03;0,00;0,00;0,00;1 638,03;ouverte;0;non échue
+FAC-2026-00290;T0015;Rosval Conseil SRL;2026-11-29;248,07;0,00;0,00;0,00;248,07;ouverte;0;non échue

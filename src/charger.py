@@ -7,11 +7,12 @@ import xml.etree.ElementTree as ET
 from decimal import Decimal
 from pathlib import Path
 
-from controles import iban_valide, numeros_de_facture, reference_rf_valide
+from controles import iban_valide, nom_comparable, numeros_de_facture, reference_rf_valide
 
 RACINE = Path(__file__).resolve().parent.parent
 ESPACE_CAMT053 = 'urn:iso:std:iso:20022:tech:xsd:camt.053.001.02'
 NS = {'c': ESPACE_CAMT053}
+EN_MEMOIRE = ':memory:'
 
 
 class ReleveRejete(Exception):
@@ -22,15 +23,24 @@ def en_cents(texte):
     return int((Decimal(texte) * 100).to_integral_value())
 
 
-def creer_base(chemin, date_arrete):
-    chemin = Path(chemin)
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    if chemin.exists():
-        chemin.unlink()
+def creer_base(chemin):
+    """chemin : un fichier, refait de zéro ; ou EN_MEMOIRE pour une base d'essai qui ne laisse rien derrière elle."""
+    if chemin != EN_MEMOIRE:
+        chemin = Path(chemin)
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        if chemin.exists():
+            chemin.unlink()
     base = sqlite3.connect(chemin)
+    # la base est refaite de zéro à chaque passage : inutile d'attendre le disque après chaque instruction
+    base.execute('PRAGMA synchronous = OFF')
+    base.execute('PRAGMA journal_mode = MEMORY')
     base.executescript((RACINE / 'sql' / '01_schema.sql').read_text(encoding='utf-8'))
-    base.execute("INSERT INTO parametre VALUES ('date_arrete', ?)", (date_arrete,))
     return base
+
+
+def _noter_nom(base, nom):
+    if nom:
+        base.execute('INSERT OR IGNORE INTO nom_compare VALUES (?, ?)', (nom, nom_comparable(nom)))
 
 
 def charger_tiers(base, source):
@@ -44,12 +54,14 @@ def charger_tiers(base, source):
         base.execute('INSERT INTO tiers VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', (
             t['tiers_id'], t['raison_sociale'], t['pays'], t['iban'], t['bic'], t['statut_kyc'], t['niveau_risque'],
             t['date_derniere_revue'], t['date_prochaine_revue'], int(iban_valide(t['iban']))))
+        _noter_nom(base, t['raison_sociale'])
     return len(contenu['tiers'])
 
 
-def charger_factures(base, fichier):
+def charger_factures(base, fichier, jusqu_au):
+    """Charge les factures émises jusqu'à la date donnée. Une facture plus récente n'existait pas encore au moment jugé."""
     with open(fichier, newline='', encoding='utf-8-sig') as fh:
-        lignes = list(csv.DictReader(fh, delimiter=';'))
+        lignes = [f for f in csv.DictReader(fh, delimiter=';') if f['date_emission'] <= jusqu_au]
     for f in lignes:
         base.execute('INSERT INTO facture VALUES (?, ?, ?, ?, ?, ?, ?)', (
             f['facture_id'], f['tiers_id'], f['date_emission'], f['date_echeance'], en_cents(f['montant_ttc']), f['devise'], f['reference_rf']))
@@ -67,6 +79,23 @@ def _solde(releve, code):
             cents = en_cents(_texte(bal, 'c:Amt'))
             return cents if _texte(bal, 'c:CdtDbtInd') == 'CRDT' else -cents
     raise ReleveRejete(f'solde {code} absent')
+
+
+def _periode(releve):
+    """Premier et dernier jour du relevé. FrToDt est facultatif dans la norme : à défaut, la première et la dernière date comptable."""
+    dates = sorted(d.text for d in releve.findall('c:Ntry/c:BookgDt/c:Dt', NS)) or ['']
+    return (_texte(releve, 'c:FrToDt/c:FrDtTm') or dates[0])[:10], (_texte(releve, 'c:FrToDt/c:ToDtTm') or dates[-1])[:10]
+
+
+def par_date(fichiers):
+    """Les relevés dans l'ordre de leur période, quel que soit le nom du fichier. Un fichier illisible passe en dernier : il sera refusé."""
+    def cle(fichier):
+        try:
+            releve = ET.parse(fichier).getroot().find('c:BkToCstmrStmt/c:Stmt', NS)
+        except ET.ParseError:
+            releve = None
+        return (_periode(releve)[0] if releve is not None else '9999', Path(fichier).name)
+    return sorted(fichiers, key=cle)
 
 
 def charger_releve(base, fichier):
@@ -111,11 +140,12 @@ def charger_releve(base, fichier):
 
     base.execute('INSERT INTO releve VALUES (?, ?, ?, ?, ?, ?, ?, ?)', (
         msg_id, fichier.name, _texte(releve, 'c:Acct/c:Id/c:IBAN'),
-        (_texte(releve, 'c:FrToDt/c:FrDtTm') or '')[:10], (_texte(releve, 'c:FrToDt/c:ToDtTm') or '')[:10],
+        *_periode(releve),
         ouverture, cloture, len(ecritures)))
     for e in ecritures:
         base.execute('INSERT INTO paiement VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', (
             e['id'], msg_id, e['date'], e['cents'], e['devise'], e['sens'], e['payeur'], e['iban'], e['rf'], e['libelle']))
+        _noter_nom(base, e['payeur'])
         if e['sens'] != 'CRDT':
             continue
         if e['rf']:
@@ -130,20 +160,26 @@ def executer_sql(base, nom):
     base.executescript((RACINE / 'sql' / nom).read_text(encoding='utf-8'))
 
 
-def construire(chemin_base, source_tiers=None, date_arrete='2026-11-30', releves=None):
-    """Construit la base de bout en bout. Renvoie (connexion, journal du chargement)."""
-    base = creer_base(chemin_base, date_arrete)
+def construire(chemin_base, source_tiers=None, date_arrete=None, releves=None):
+    """Construit la base de bout en bout. Renvoie (connexion, journal du chargement).
+
+    Sans date d'arrêté, la situation est jugée à la fin du dernier relevé chargé : déposer un relevé suffit à l'avancer.
+    """
+    base = creer_base(chemin_base)
     journal = []
     charger_tiers(base, source_tiers or RACINE / 'donnees' / 'tiers.json')
-    charger_factures(base, RACINE / 'donnees' / 'factures.csv')
-    for fichier in releves if releves is not None else sorted((RACINE / 'donnees' / 'releves').glob('*.xml')):
+    for fichier in releves if releves is not None else par_date((RACINE / 'donnees' / 'releves').glob('*.xml')):
         try:
             nb = charger_releve(base, fichier)
             journal.append(f'`{Path(fichier).name}` : chargé, {nb} écritures, soldes cohérents')
         except ReleveRejete as rejet:
             journal.append(f'`{Path(fichier).name}` : REJETÉ, {rejet}')
+            base.execute('INSERT INTO releve_refuse VALUES (?, ?)', (Path(fichier).name, str(rejet)))
+    fin_des_releves = base.execute('SELECT MAX(date_fin) FROM releve').fetchone()[0] or ''
+    base.execute("INSERT INTO parametre VALUES ('date_arrete', ?)", (date_arrete or fin_des_releves,))
+    charger_factures(base, RACINE / 'donnees' / 'factures.csv', jusqu_au=max(date_arrete or '', fin_des_releves))
     base.commit()
-    for script in ('02_rapprochement.sql', '03_qualite_referentiel.sql', '04_pilotage.sql'):
+    for script in ('02_rapprochement.sql', '03_qualite_referentiel.sql', '04_pilotage.sql', '05_concordance.sql', '06_tableau_de_bord.sql'):
         executer_sql(base, script)
     base.commit()
     return base, journal

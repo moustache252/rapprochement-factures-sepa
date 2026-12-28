@@ -3,6 +3,7 @@
 -- Les règles sont décrites dans docs/03-specifications.md.
 
 DELETE FROM signalement;
+DELETE FROM facture_probable;
 DELETE FROM lien;
 DELETE FROM rapprochement;
 DELETE FROM resultat;
@@ -118,6 +119,15 @@ FROM facture f;
 --          (numéro inexistant, ou clé de contrôle RF fausse).
 --          Le détail propose la facture probable : même IBAN que le tiers, même montant restant dû.
 -- ---------------------------------------------------------------------------
+INSERT INTO facture_probable (paiement_id, facture_id)
+SELECT DISTINCT p.paiement_id, x.facture_id
+FROM paiement p
+JOIN tiers t ON t.iban = p.payeur_iban
+JOIN t_reste x ON x.tiers_id = t.tiers_id AND x.reste_cents = p.montant_cents
+WHERE p.sens = 'CRDT'
+  AND p.paiement_id NOT IN (SELECT paiement_id FROM resultat)
+  AND EXISTS (SELECT 1 FROM paiement_reference r WHERE r.paiement_id = p.paiement_id);
+
 INSERT INTO resultat (paiement_id, code, detail)
 SELECT p.paiement_id, 'A04',
        'Référence lue : '
@@ -125,9 +135,7 @@ SELECT p.paiement_id, 'A04',
                                                     THEN ' (clé de contrôle RF fausse)' ELSE ' (facture inconnue)' END, ', ')
            FROM v_reference v WHERE v.paiement_id = p.paiement_id)
        || COALESCE('. Facture probable : '
-                   || (SELECT group_concat(x.facture_id, ', ')
-                       FROM tiers t JOIN t_reste x ON x.tiers_id = t.tiers_id
-                       WHERE t.iban = p.payeur_iban AND x.reste_cents = p.montant_cents),
+                   || (SELECT group_concat(fp.facture_id, ', ') FROM facture_probable fp WHERE fp.paiement_id = p.paiement_id),
                    '. Aucune facture probable')
 FROM paiement p
 WHERE p.sens = 'CRDT'

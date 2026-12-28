@@ -21,7 +21,9 @@ import charger          # noqa: E402
 import controles        # noqa: E402
 import serveur_mock     # noqa: E402
 
-RELEVES = sorted((RACINE / 'donnees' / 'releves').glob('*.xml'))
+# Les relevés dont recette/attendus/ donne le résultat, écriture par écriture. Un relevé déposé plus tard n'en fait pas partie :
+# la recette rejoue toujours ces trois-là, elle ne dépend pas de ce qui se trouve dans donnees/releves/ ce jour-là.
+RELEVES = [RACINE / 'donnees' / 'releves' / f'camt053-2026-{mois}.xml' for mois in ('09', '10', '11')]
 
 
 def _lire(fichier):
@@ -29,11 +31,19 @@ def _lire(fichier):
         return list(csv.DictReader(fh, delimiter=';'))
 
 
-def _base_essai(dossier, releves, source_tiers=None):
-    return charger.construire(Path(dossier) / 'essai.db', source_tiers=source_tiers, releves=releves)
+def _base_essai(releves, source_tiers=None):
+    return charger.construire(charger.EN_MEMOIRE, source_tiers=source_tiers, releves=releves)
 
 
-def lancer(base):
+def lancer(sortie=RACINE / 'rapport'):
+    base, _ = _base_essai(RELEVES)
+    try:
+        return _rejouer(base, Path(sortie))
+    finally:
+        base.close()
+
+
+def _rejouer(base, sortie):
     attendus = _lire(RACINE / 'recette' / 'attendus' / 'paiements.csv')
     attendu_ref = {(l['tiers_id'], l['code']) for l in _lire(RACINE / 'recette' / 'attendus' / 'referentiel.csv')}
     obtenu = dict(base.execute('SELECT paiement_id, code FROM resultat'))
@@ -80,10 +90,9 @@ def lancer(base):
         return nb_releves == len(RELEVES) and nb == len(attendus), f'{nb_releves} relevés, {nb} écritures sur {len(attendus)}'
 
     def releve_doublon():
-        with tempfile.TemporaryDirectory() as d:
-            essai, journal = _base_essai(d, [RELEVES[0], RELEVES[0]])
-            nb, une_fois = essai.execute('SELECT COUNT(*) FROM paiement').fetchone()[0], RELEVES[0].read_text(encoding='utf-8').count('<Ntry>')
-            essai.close()
+        essai, journal = _base_essai([RELEVES[0], RELEVES[0]])
+        nb, une_fois = essai.execute('SELECT COUNT(*) FROM paiement').fetchone()[0], RELEVES[0].read_text(encoding='utf-8').count('<Ntry>')
+        essai.close()
         return 'déjà chargé' in journal[1] and nb == une_fois, f'second passage : {journal[1].split(" : ", 1)[1]} ; {nb} écritures en base'
 
     def releve_solde():
@@ -92,7 +101,7 @@ def lancer(base):
             texte = RELEVES[0].read_text(encoding='utf-8')
             debut = texte.index('<Amt Ccy="EUR">', texte.index('CLBD')) + len('<Amt Ccy="EUR">')
             faux.write_text(texte[:debut] + '1.00' + texte[texte.index('</Amt>', debut):], encoding='utf-8')
-            essai, journal = _base_essai(d, [faux])
+            essai, journal = _base_essai([faux])
             nb = essai.execute('SELECT COUNT(*) FROM paiement').fetchone()[0]
             essai.close()
         return 'soldes incohérents' in journal[0] and nb == 0, f'{journal[0].split(" : ", 1)[1]} ; {nb} écriture en base'
@@ -101,16 +110,15 @@ def lancer(base):
         with tempfile.TemporaryDirectory() as d:
             autre = Path(d) / 'autre.xml'
             autre.write_text(RELEVES[0].read_text(encoding='utf-8').replace('camt.053.001.02', 'pain.001.001.03'), encoding='utf-8')
-            essai, journal = _base_essai(d, [autre])
+            essai, journal = _base_essai([autre])
             nb = essai.execute('SELECT COUNT(*) FROM releve').fetchone()[0]
             essai.close()
         return 'format inattendu' in journal[0] and nb == 0, journal[0].split(' : ', 1)[1]
 
     def releve_chaine():
-        with tempfile.TemporaryDirectory() as d:
-            essai, journal = _base_essai(d, [RELEVES[0], RELEVES[2]])
-            nb = essai.execute('SELECT COUNT(*) FROM releve').fetchone()[0]
-            essai.close()
+        essai, journal = _base_essai([RELEVES[0], RELEVES[2]])
+        nb = essai.execute('SELECT COUNT(*) FROM releve').fetchone()[0]
+        essai.close()
         return 'rupture de chaîne' in journal[1] and nb == 1, journal[1].split(' : ', 1)[1]
 
     def cles():
@@ -129,21 +137,20 @@ def lancer(base):
 
     def ambiguite():
         # situation absente du jeu de données : on l'ajoute dans une base d'essai, puis on relance les règles
-        with tempfile.TemporaryDirectory() as d:
-            essai, _ = _base_essai(d, RELEVES)
-            tiers_id, iban = essai.execute("""SELECT t.tiers_id, t.iban FROM tiers t
-                                               WHERE t.iban_valide = 1 AND t.statut_kyc = 'valide'
-                                                 AND (SELECT COUNT(*) FROM tiers x WHERE x.iban = t.iban) = 1
-                                               ORDER BY t.tiers_id LIMIT 1""").fetchone()
-            releve = essai.execute('SELECT msg_id FROM releve LIMIT 1').fetchone()[0]
-            for n in (1, 2):   # deux factures du même tiers, du même montant
-                essai.execute("INSERT INTO facture VALUES (?, ?, '2026-11-02', '2026-12-02', 77777, 'EUR', ?)",
-                              (f'FAC-2026-9990{n}', tiers_id, f'RF00ESSAI{n}'))
-            essai.execute("INSERT INTO paiement VALUES ('ESSAI-AMBIGU', ?, '2026-11-20', 77777, 'EUR', 'CRDT', 'ESSAI', ?, NULL, 'Paiement facture')", (releve, iban))
-            charger.executer_sql(essai, '02_rapprochement.sql')
-            code = essai.execute("SELECT code FROM resultat WHERE paiement_id = 'ESSAI-AMBIGU'").fetchone()[0]
-            proposees = essai.execute("SELECT COUNT(*) FROM rapprochement WHERE paiement_id = 'ESSAI-AMBIGU'").fetchone()[0]
-            essai.close()
+        essai, _ = _base_essai(RELEVES)
+        tiers_id, iban = essai.execute("""SELECT t.tiers_id, t.iban FROM tiers t
+                                           WHERE t.iban_valide = 1 AND t.statut_kyc = 'valide'
+                                             AND (SELECT COUNT(*) FROM tiers x WHERE x.iban = t.iban) = 1
+                                           ORDER BY t.tiers_id LIMIT 1""").fetchone()
+        releve = essai.execute('SELECT msg_id FROM releve LIMIT 1').fetchone()[0]
+        for n in (1, 2):   # deux factures du même tiers, du même montant
+            essai.execute("INSERT INTO facture VALUES (?, ?, '2026-11-02', '2026-12-02', 77777, 'EUR', ?)",
+                          (f'FAC-2026-9990{n}', tiers_id, f'RF00ESSAI{n}'))
+        essai.execute("INSERT INTO paiement VALUES ('ESSAI-AMBIGU', ?, '2026-11-20', 77777, 'EUR', 'CRDT', 'ESSAI', ?, NULL, 'Paiement facture')", (releve, iban))
+        charger.executer_sql(essai, '02_rapprochement.sql')
+        code = essai.execute("SELECT code FROM resultat WHERE paiement_id = 'ESSAI-AMBIGU'").fetchone()[0]
+        proposees = essai.execute("SELECT COUNT(*) FROM rapprochement WHERE paiement_id = 'ESSAI-AMBIGU'").fetchone()[0]
+        essai.close()
         return code == 'A07B' and proposees == 0, f'résultat {code} pour le tiers {tiers_id}, {proposees} facture proposée'
 
     def trop_percu():
@@ -186,11 +193,10 @@ def lancer(base):
         serveur = serveur_mock.creer_serveur(0)   # port libre choisi par le système
         threading.Thread(target=serveur.serve_forever, daemon=True).start()
         try:
-            with tempfile.TemporaryDirectory() as d:
-                essai, _ = _base_essai(d, RELEVES, source_tiers=f'http://127.0.0.1:{serveur.server_address[1]}/tiers')
-                nb_tiers = essai.execute('SELECT COUNT(*) FROM tiers').fetchone()[0]
-                memes = dict(essai.execute('SELECT paiement_id, code FROM resultat')) == obtenu
-                essai.close()
+            essai, _ = _base_essai(RELEVES, source_tiers=f'http://127.0.0.1:{serveur.server_address[1]}/tiers')
+            nb_tiers = essai.execute('SELECT COUNT(*) FROM tiers').fetchone()[0]
+            memes = dict(essai.execute('SELECT paiement_id, code FROM resultat')) == obtenu
+            essai.close()
         finally:
             serveur.shutdown()
             serveur.server_close()
@@ -220,13 +226,12 @@ def lancer(base):
              f'**{reussis} cas réussis sur {len(cas)}.**', '',
              '| Cas | User story | Règle | Situation | Résultat attendu | Résultat obtenu | Statut |',
              '| --- | --- | --- | --- | --- | --- | --- |', *lignes, '']
-    (RACINE / 'rapport').mkdir(exist_ok=True)
-    (RACINE / 'rapport' / 'recette.md').write_text('\n'.join(texte), encoding='utf-8')
+    sortie.mkdir(parents=True, exist_ok=True)
+    (sortie / 'recette.md').write_text('\n'.join(texte), encoding='utf-8')
     return reussis, len(cas)
 
 
 if __name__ == '__main__':
-    base, _ = charger.construire(RACINE / 'sortie' / 'rapprochement.db')
-    reussis, total = lancer(base)
+    reussis, total = lancer()
     print(f'Recette : {reussis} cas réussis sur {total} (rapport/recette.md)')
     sys.exit(0 if reussis == total else 1)

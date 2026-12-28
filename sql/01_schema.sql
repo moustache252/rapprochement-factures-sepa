@@ -8,6 +8,11 @@ CREATE TABLE parametre (
   valeur  TEXT NOT NULL
 );
 
+-- date_arrete s'y ajoute au chargement : la fin du dernier relevé, sauf demande contraire
+INSERT INTO parametre VALUES
+  ('objectif_taux_auto', '80'),        -- en % : objectif O1 du cadrage
+  ('seuil_anciennete_jours', '30');    -- un écart est ancien au-delà de ce nombre de jours
+
 -- Référentiel tiers, tel que le renvoie l'API (GET /tiers)
 CREATE TABLE tiers (
   tiers_id              TEXT PRIMARY KEY,
@@ -42,6 +47,12 @@ CREATE TABLE releve (
   solde_ouverture_cents  INTEGER NOT NULL,
   solde_cloture_cents    INTEGER NOT NULL,
   nb_ecritures           INTEGER NOT NULL
+);
+
+-- Un fichier refusé par un contrôle CR-01 à CR-04 : le tableau de bord doit le dire, sinon la page paraît à jour
+CREATE TABLE releve_refuse (
+  fichier  TEXT NOT NULL,
+  raison   TEXT NOT NULL
 );
 
 -- Une écriture du relevé (balise Ntry)
@@ -89,6 +100,8 @@ INSERT INTO motif (code, famille, libelle, action) VALUES
   ('A08', 'Anomalie', 'Paiement groupé : montant différent de la somme des factures', 'Répartir avec le tiers'),
   ('A05', 'Signalement', 'IBAN du payeur différent de celui du référentiel', 'Faire confirmer le compte ; mettre à jour le référentiel'),
   ('A06', 'Signalement', 'Tiers au statut KYC expiré ou bloqué', 'Validation par la conformité avant lettrage'),
+  ('CC-01', 'Concordance', 'Nom et IBAN qui ne vont pas ensemble', 'Faire confirmer le compte par le tiers, puis corriger la fiche'),
+  ('CC-02', 'Concordance', 'Compte inconnu du référentiel', 'Demander au tiers qui paie pour lui, et depuis quel compte'),
   ('HORS', 'Hors périmètre', 'Écriture au débit (frais, sortie de fonds)', 'Aucune'),
   ('Q01', 'Qualité du référentiel', 'IBAN invalide (clé de contrôle)', 'Corriger l''IBAN à partir d''un RIB du tiers'),
   ('Q02', 'Qualité du référentiel', 'Doublon : même IBAN sur plusieurs tiers', 'Fusionner les fiches'),
@@ -121,12 +134,44 @@ CREATE TABLE lien (
   PRIMARY KEY (paiement_id, facture_id)
 );
 
+-- Anomalie A04 : la ou les factures que le tiers a sans doute voulu payer (aide au gestionnaire, jamais un lettrage)
+CREATE TABLE facture_probable (
+  paiement_id  TEXT NOT NULL REFERENCES paiement (paiement_id),
+  facture_id   TEXT NOT NULL REFERENCES facture (facture_id),
+  PRIMARY KEY (paiement_id, facture_id)
+);
+
 -- Signalements : ils s'ajoutent au résultat (une écriture peut être rapprochée ET signalée)
 CREATE TABLE signalement (
   paiement_id  TEXT NOT NULL REFERENCES paiement (paiement_id),
   code         TEXT NOT NULL REFERENCES motif (code),
   detail       TEXT,
   PRIMARY KEY (paiement_id, code)
+);
+
+-- Forme comparable de chaque nom lu (référentiel et relevés), calculée au chargement :
+-- « Merostban Énergie S.à r.l. » et « MEROSTBAN ÉNERGIE S.À R.L. » donnent MEROSTBANENERGIESARL
+CREATE TABLE nom_compare (
+  nom  TEXT PRIMARY KEY,
+  cle  TEXT NOT NULL
+);
+
+-- Le tiers auquel on rattache un encaissement, et par quoi : la facture reliée, sinon le compte, sinon le nom
+CREATE TABLE rattachement (
+  paiement_id  TEXT PRIMARY KEY REFERENCES paiement (paiement_id),
+  tiers_id     TEXT NOT NULL REFERENCES tiers (tiers_id),
+  par          TEXT NOT NULL CHECK (par IN ('facture', 'compte', 'nom'))
+);
+
+-- Contrôles de concordance (CC) : le payeur du relevé ne correspond pas à la fiche du tiers.
+-- tiers_id est vide quand l'encaissement ne se rattache à personne.
+CREATE TABLE concordance (
+  paiement_id     TEXT PRIMARY KEY REFERENCES paiement (paiement_id),
+  tiers_id        TEXT REFERENCES tiers (tiers_id),
+  code            TEXT NOT NULL REFERENCES motif (code),
+  nom_concorde    INTEGER NOT NULL CHECK (nom_concorde IN (0, 1)),
+  compte_concorde INTEGER NOT NULL CHECK (compte_concorde IN (0, 1)),
+  detail          TEXT NOT NULL
 );
 
 CREATE TABLE qualite_referentiel (

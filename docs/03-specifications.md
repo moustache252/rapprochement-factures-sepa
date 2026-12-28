@@ -21,6 +21,7 @@ sequenceDiagram
     M-->>C: File de travail (anomalies, propositions, signalement A05)
     M-->>K: File de travail (signalement A06)
     M-->>R: Défauts du référentiel (Q01 à Q04)
+    M-->>C: Tableau de bord des écarts (page HTML)
 ```
 
 Les flèches pleines sont les entrées du moteur. Les flèches en pointillés sont ses sorties : dans cette version, ce sont des fichiers ([rapport/](../rapport/)), pas des écritures dans les outils.
@@ -38,6 +39,7 @@ Lecture du relevé camt.053, balise par balise :
 | Donnée | Chemin dans le message | Colonne en base |
 | --- | --- | --- |
 | Identifiant du relevé | `GrpHdr/MsgId` | `releve.msg_id` |
+| Période du relevé | `Stmt/FrToDt`, facultatif ; à défaut, la première et la dernière date comptable | `releve.date_debut`, `date_fin` |
 | Soldes d'ouverture et de clôture | `Stmt/Bal` avec `Tp/CdOrPrtry/Cd` = `OPBD` ou `CLBD` | `releve.solde_ouverture_cents`, `solde_cloture_cents` |
 | Référence de l'écriture donnée par la banque | `Ntry/AcctSvcrRef` | `paiement.paiement_id` |
 | Montant et devise | `Ntry/Amt` et son attribut `Ccy` | `paiement.montant_cents`, `devise` |
@@ -60,6 +62,9 @@ erDiagram
     PAIEMENT ||--o{ SIGNALEMENT : "peut être signalé"
     TIERS ||--o{ QUALITE_REFERENTIEL : "peut présenter"
     MOTIF ||--o{ RESULTAT : qualifie
+    PAIEMENT ||--o| RATTACHEMENT : "est rattaché par"
+    TIERS ||--o{ RATTACHEMENT : "reçoit"
+    PAIEMENT ||--o| CONCORDANCE : "peut ne pas concorder"
 
     TIERS {
         text tiers_id PK
@@ -116,6 +121,18 @@ erDiagram
         text tiers_id FK
         text code FK
     }
+    RATTACHEMENT {
+        text paiement_id PK
+        text tiers_id FK
+        text par
+    }
+    CONCORDANCE {
+        text paiement_id PK
+        text tiers_id FK
+        text code FK
+        int nom_concorde
+        int compte_concorde
+    }
     MOTIF {
         text code PK
         text famille
@@ -131,7 +148,7 @@ Le schéma complet, avec ses contraintes, est dans [sql/01_schema.sql](../sql/01
 
 ## 3.4 Contrôles du relevé
 
-Un relevé qui échoue à un contrôle est rejeté en entier : aucune de ses écritures n'entre en base.
+Les relevés sont lus dans l'ordre de leur période, quel que soit le nom du fichier. Un relevé qui échoue à un contrôle est rejeté en entier : aucune de ses écritures n'entre en base, et le tableau de bord le dit en tête.
 
 | Code | Contrôle | Raison |
 | --- | --- | --- |
@@ -189,7 +206,48 @@ Code : [sql/03_qualite_referentiel.sql](../sql/03_qualite_referentiel.sql).
 | Q03 | La date de prochaine revue KYC est passée et le statut est resté `valide` | Lancer la revue, passer le statut à `en_revue` |
 | Q04 | Le BIC est vide | Compléter la fiche |
 
-## 3.8 Sorties
+## 3.8 Contrôles de concordance
+
+Ils répondent à une question : le payeur lu sur le relevé est-il bien le tiers que décrivent la facture et le référentiel ? Ils portent sur tous les encaissements, y compris ceux que le moteur a rapprochés. Ils signalent seulement : ni le résultat ni le lettrage d'une écriture ne changent. Code : [sql/05_concordance.sql](../sql/05_concordance.sql).
+
+**D'abord, rattacher l'encaissement à un tiers** : par la facture reliée, sinon par le compte du payeur, sinon par son nom. Ce rattachement ne lettre rien.
+
+| Code | Condition | Action attendue |
+| --- | --- | --- |
+| CC-01 | Nom et IBAN qui ne vont pas ensemble : un seul des deux est celui de la fiche, ou le compte est celui d'un autre tiers | Faire confirmer le compte par le tiers, puis corriger la fiche |
+| CC-02 | Compte inconnu du référentiel : ni le nom ni le compte ne sont ceux de la fiche, et ce compte n'est à personne | Demander au tiers qui paie pour lui ; si le payeur n'est pas identifié, le rechercher |
+
+Précisions :
+
+- **Comparer deux noms.** La banque écrit en majuscules, le référentiel non. Les accents, la ponctuation, les espaces et les majuscules sont retirés avant de comparer ; ensuite, la comparaison est exacte.
+- **Donnée absente.** Un nom ou un compte absent du relevé ne compte pas comme un désaccord.
+- **Différence avec A05.** A05 ne regarde que le compte, et seulement quand une facture est reliée. Dans le jeu de données, les 12 paiements signalés A05 se partagent en 5 CC-01 (le nom est le bon, c'est la fiche qui porte un IBAN faux) et 7 CC-02 (une autre société paie à la place du tiers). Les 5 paiements non identifiés s'ajoutent en CC-02.
+
+La vue `v_tiers_a_verifier` réunit ces deux contrôles, les fiches en double (Q02) et les dossiers KYC expirés ou bloqués (A06), à raison d'une ligne par tiers et par problème.
+
+## 3.9 Suivi des écarts
+
+Le [tableau de bord](../rapport/tableau-de-bord.html) relit le résultat du moteur, il n'y change rien. Code : [sql/06_tableau_de_bord.sql](../sql/06_tableau_de_bord.sql).
+
+| Mot | Définition |
+| --- | --- |
+| Écart | Une ligne de la file de travail : une anomalie, une proposition, ou un paiement rapproché mais signalé |
+| Cause | Le motif de l'anomalie ou de la proposition ; pour un paiement rapproché mais signalé, le signalement (A06 avant A05) |
+| Clos | Un paiement partiel (A01), sans signalement, dont la facture a été soldée depuis par un autre paiement |
+| Ouvert | Tous les autres écarts |
+| Ancien | Un écart ouvert depuis plus de 30 jours à la date d'arrêté (paramètre `seuil_anciennete_jours`) |
+| Sans explication | Le moteur ne sait nommer aucune facture, ni certaine ni probable |
+| Date d'arrêté | Le dernier jour du dernier relevé chargé, et non la date du jour : deux passages sur les mêmes fichiers donnent la même page |
+| Taux de rapprochement automatique | Encaissements en RG-01, RG-02 ou RG-03, divisés par les encaissements ; donné par relevé, et en cumul depuis le premier. L'objectif de 80 % est l'objectif O1 du [cadrage](01-cadrage.md) (paramètre `objectif_taux_auto`) |
+
+Précisions :
+
+- **Une facture émise après la date d'arrêté est laissée de côté.** Elle n'existait pas encore : la compter fausserait le nombre de factures non soldées.
+- **La file de travail garde les écarts clos.** Elle a 66 lignes ; la page en montre 63 à traiter et dit que 3 sont réglées. Leur consigne est « Aucune : facture soldée depuis par un autre paiement ».
+- **Équipe et consigne.** Quand la conformité doit décider (A06), sa consigne passe en premier ; vient ensuite celle de l'anomalie ou de la proposition, puis celle du compte à faire confirmer (A05). La règle est écrite une seule fois, dans la vue `v_file_de_travail` : la file, `ecarts.csv` et la page donnent la même consigne.
+- **Chaque chiffre de la page est contrôlé.** Il porte une marque, et [recette/verifier_page.py](../recette/verifier_page.py) le recalcule à partir des fichiers de `rapport/` à chaque passage. Un chiffre faux, ou un chiffre sans marque, fait échouer la commande.
+
+## 3.10 Sorties
 
 | Fichier | Pour qui | Contenu |
 | --- | --- | --- |
@@ -197,14 +255,21 @@ Code : [sql/03_qualite_referentiel.sql](../sql/03_qualite_referentiel.sql).
 | [rapport/file-de-travail.csv](../rapport/file-de-travail.csv) | Gestionnaires, conformité | Une ligne par écriture à traiter : motif, détail, signalements, équipe, action |
 | [rapport/factures-ouvertes.csv](../rapport/factures-ouvertes.csv) | Comptabilité clients | Factures non soldées, reste dû, retard |
 | [rapport/qualite-referentiel.csv](../rapport/qualite-referentiel.csv) | Responsable du référentiel | Défauts par fiche, avec l'action |
-| [rapport/recette.md](../rapport/recette.md) | Product Owner | Résultat de chaque cas de test |
+| [rapport/tableau-de-bord.html](../rapport/tableau-de-bord.html) | Tous | La page des écarts : état, taux, causes, tiers à vérifier, écarts anciens, trois questions |
+| [rapport/ecarts.csv](../rapport/ecarts.csv) | Comptabilité clients, conformité | Un écart par ligne : âge, cause, statut, facture nommée ou non, équipe, action |
+| [rapport/tiers-a-verifier.csv](../rapport/tiers-a-verifier.csv) | Comptabilité clients, conformité, responsable du référentiel | Une ligne par tiers et par problème de concordance |
+| [rapport/taux-par-releve.csv](../rapport/taux-par-releve.csv) | Responsable financier | Taux de rapprochement automatique, relevé par relevé et en cumul |
+| [rapport/recette.md](../rapport/recette.md) | Product Owner | Résultat de chaque cas de test du moteur |
+| [rapport/recette-tableau-de-bord.md](../rapport/recette-tableau-de-bord.md) | Product Owner | Résultat de chaque cas de test du tableau de bord |
 
-Vues SQL derrière ces fichiers : [sql/04_pilotage.sql](../sql/04_pilotage.sql).
+Vues SQL derrière ces fichiers : [sql/04_pilotage.sql](../sql/04_pilotage.sql) et [sql/06_tableau_de_bord.sql](../sql/06_tableau_de_bord.sql).
 
-## 3.9 Limites connues de la version 1
+## 3.11 Limites connues de la version 1
 
 - Une écriture du relevé = une transaction. Les écritures regroupées par la banque (plusieurs `TxDtls` sous un même `Ntry`) ne sont pas éclatées.
 - Un paiement groupé dont le montant ne correspond pas à la somme (A08) n'est pas réparti : il part entier dans la file.
 - Deux paiements sans référence peuvent proposer la même facture (RG-04). Le gestionnaire le voit dans la file ; le moteur ne tranche pas.
-- Aucun rapprochement approché sur le nom du payeur.
+- Aucun rapprochement approché sur le nom du payeur. Pour la même raison, un nom abrégé ou coupé par la banque est signalé en CC-01 alors qu'il est juste.
+- Un écart réglé hors du moteur (remboursement, proposition validée, décision de la conformité) reste ouvert sur la page : cette version ne reçoit pas ces retours.
+- Chaque passage relit tous les relevés du dossier. Il faut donc y laisser les anciens quand on en dépose un nouveau.
 - Les relevés du jeu de données suivent la structure du camt.053.001.02 ; ils n'ont pas été validés contre le schéma XSD officiel.

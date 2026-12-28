@@ -4,7 +4,7 @@
 
 Chaque critère d'acceptation du backlog a au moins un cas de test. Les cas sont dans [recette/cas-de-test.csv](../recette/cas-de-test.csv) ; ils sont rejoués par [recette/executer_recette.py](../recette/executer_recette.py) à chaque lancement de `python executer.py`, et le résultat est écrit dans [rapport/recette.md](../rapport/recette.md).
 
-Dernier résultat : **28 cas réussis sur 28**.
+Dernier résultat : **28 cas réussis sur 28**. Le tableau de bord a ses propres cas, comptés à part : voir 6.7.
 
 ## 6.2 D'où viennent les résultats attendus
 
@@ -81,3 +81,35 @@ La recette automatisée prouve que les règles font ce qui est écrit. Elle ne d
 | Bilan | Product Owner | 1 heure | Chaque remarque devient une anomalie, une évolution ou un refus motivé |
 
 Critère de sortie : aucun lettrage automatique contesté, et aucune ligne de la file dont le gestionnaire ne sait pas quoi faire.
+
+## 6.7 Recette du tableau de bord
+
+La recette du moteur juge le rapprochement. Celle-ci juge ce que la page en dit. Ses 19 cas sont dans [recette/cas-tableau-de-bord.csv](../recette/cas-tableau-de-bord.csv) ; ils sont rejoués à chaque lancement de `python executer.py`, et le résultat est écrit dans [rapport/recette-tableau-de-bord.md](../rapport/recette-tableau-de-bord.md).
+
+Dernier résultat : **19 cas réussis sur 19**.
+
+| Ce qui est vérifié | Règles | Cas de test | User stories |
+| --- | --- | --- | --- |
+| Nom et IBAN, compte inconnu, aucune fausse alerte | CC-01, CC-02 | CTB-01 à CTB-05, CTB-18 | US-11 |
+| Fiches en double, dossiers KYC | Q02, A06 | CTB-06 | US-12, US-13 |
+| Écart, clos, ancien, sans explication | A01, A07, A07B | CTB-07 à CTB-10 | US-07, US-10, US-14 |
+| La consigne donnée à chaque équipe | A01, A05, A06 | CTB-19 | US-07, US-11, US-12 |
+| La page suit les relevés, et eux seuls | CR-03 | CTB-11 à CTB-15 | US-01, US-02, US-14 |
+| La page dit la même chose que les rapports, et s'ouvre sans réseau | | CTB-16, CTB-17 | US-14 |
+
+Les deux recettes rejouent toujours les trois relevés de référence. Déposer un quatrième relevé ne les fait donc pas échouer.
+
+Cette recette peut échouer, elle aussi. Huit modifications volontaires, chacune dans une copie du dépôt :
+
+| Modification volontaire | Cas passés en échec |
+| --- | --- |
+| Un écart est ancien dès 30 jours (`>=` au lieu de `>`) | CTB-09, CTB-11 |
+| Un paiement partiel soldé ensuite reste ouvert | CTB-08, CTB-19 |
+| Le compte d'un autre tiers n'est plus reconnu | CTB-18 |
+| Les noms sont comparés sans retirer les accents ni la ponctuation | CTB-03 |
+| La facture probable ne compte plus comme une explication | CTB-10 |
+| La page affiche un écart ancien de trop | CTB-11, CTB-13, CTB-14, CTB-15, CTB-16 |
+| La consigne de la file ignore les signalements et les soldes déjà reçus | CTB-19 |
+| Les relevés sont lus dans l'ordre des noms de fichiers | CTB-13, CTB-14 |
+
+Le rejeu relevé par relevé, avec la vraie commande, est dans [rapport/rejeu.md](../rapport/rejeu.md) ; il se refait par `python rejouer.py`.

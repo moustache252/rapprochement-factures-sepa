@@ -45,7 +45,7 @@ Une ligne de la file = un motif = une action.
 | Motif | Ce que cela veut dire | Ce que je fais |
 | --- | --- | --- |
 | RG-04 Proposition | Pas de référence, mais le compte et le montant désignent une seule facture | Je vérifie le tiers et le montant ; je valide ou je refuse |
-| A01 Paiement partiel | Le client a payé moins que le reste dû | Je relance pour le solde ; la facture reste ouverte |
+| A01 Paiement partiel | Le client a payé moins que le reste dû | Je relance pour le solde ; la facture reste ouverte. Si la ligne dit « Aucune », le solde est déjà arrivé |
 | A02 Trop-perçu | Le client a payé plus que le reste dû | Je propose au client un remboursement ou une imputation sur une autre facture |
 | A03 Doublon | La facture était déjà soldée | Je fais rembourser le second paiement |
 | A04 Référence fausse | La référence ne mène à aucune facture | Je regarde la facture probable ; si elle est évidente, je lettre ; sinon j'écris au client |

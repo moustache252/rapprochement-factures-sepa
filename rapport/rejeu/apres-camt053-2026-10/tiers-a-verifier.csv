@@ -1,0 +1,14 @@
+﻿code;controle;tiers_id;nom;paiements;montant_eur;constat;equipe;action
+CC-01;Nom et IBAN qui ne vont pas ensemble;T0005;Merostban Énergie S.à r.l.;4;13 769,84;"Nom juste, compte différent. Payé depuis LU717846686569079547 ; la fiche porte LU797846686569079547, dont la clé de contrôle est fausse";Comptabilité clients;Faire confirmer le compte par le tiers, puis corriger la fiche
+CC-02;Compte inconnu du référentiel;;COMPTE TIERS PAYEUR;3;3 627,90;Payé par « COMPTE TIERS PAYEUR » depuis BE87227529436894 et FR7644610503159298460517143 et LU235517030529510663;Comptabilité clients;"Rechercher le payeur ; sans réponse, compte d'attente"
+CC-02;Compte inconnu du référentiel;T0036;Belkir Ingénierie S.A.;1;2 960,54;Payé par « BELKIR INGÉNIERIE HOLDING » depuis LU120483200901821621;Comptabilité clients;Demander au tiers qui paie pour lui, et depuis quel compte
+CC-02;Compte inconnu du référentiel;T0006;Falsen Informatique SAS;1;2 291,45;Payé par « FALSEN INFORMATIQUE HOLDING » depuis FR7668726640823857926917411;Comptabilité clients;Demander au tiers qui paie pour lui, et depuis quel compte
+CC-02;Compte inconnu du référentiel;;M. ET MME EXEMPLE;1;2 085,52;Payé par « M. ET MME EXEMPLE » depuis LU973490575464127724;Comptabilité clients;"Rechercher le payeur ; sans réponse, compte d'attente"
+CC-02;Compte inconnu du référentiel;T0003;Senkirzel Énergie S.A.;1;667,77;Payé par « SENKIRZEL ÉNERGIE HOLDING » depuis LU332311847413252996;Comptabilité clients;Demander au tiers qui paie pour lui, et depuis quel compte
+CC-02;Compte inconnu du référentiel;;SOCIETE INCONNUE;1;301,86;Payé par « SOCIETE INCONNUE » depuis LU496292455685140249;Comptabilité clients;"Rechercher le payeur ; sans réponse, compte d'attente"
+Q02;Fiche en double;T0031;Cormosard Santé SA;5;9 415,92;Même IBAN que T0060 (CORMOSARD SANTÉ SA);Responsable du référentiel;Fusionner les fiches
+Q02;Fiche en double;T0060;CORMOSARD SANTÉ SA;2;3 088,89;Même IBAN que T0031 (Cormosard Santé SA);Responsable du référentiel;Fusionner les fiches
+A06;KYC expiré ou bloqué;T0041;Banfal Énergie SA;4;12 219,21;Dossier KYC bloqué. Paiements retenus avant lettrage;Conformité;Validation par la conformité avant lettrage
+A06;KYC expiré ou bloqué;T0017;Dalkir Santé SRL;0;0,00;Dossier KYC expiré. Aucun paiement reçu à ce jour;Conformité;Revoir le dossier avant le prochain paiement
+A06;KYC expiré ou bloqué;T0052;Kirnextor Industrie S.A.;0;0,00;Dossier KYC expiré. Aucun paiement reçu à ce jour;Conformité;Revoir le dossier avant le prochain paiement
+A06;KYC expiré ou bloqué;T0008;Ostnex Construction SARL;0;0,00;Dossier KYC expiré. Aucun paiement reçu à ce jour;Conformité;Revoir le dossier avant le prochain paiement

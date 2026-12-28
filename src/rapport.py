@@ -10,8 +10,8 @@ def euros(cents):
     return f'{(cents or 0) / 100:,.2f}'.replace(',', ' ').replace('.', ',')
 
 
-def _csv(nom, entetes, lignes):
-    with open(SORTIE / nom, 'w', newline='', encoding='utf-8-sig') as fh:   # BOM : Excel lit les accents
+def ecrire_csv(sortie, nom, entetes, lignes):
+    with open(sortie / nom, 'w', newline='', encoding='utf-8-sig') as fh:   # BOM : Excel lit les accents
         w = csv.writer(fh, delimiter=';')
         w.writerow(entetes)
         w.writerows(lignes)
@@ -22,8 +22,9 @@ def _tableau(entetes, lignes, droite=()):
     return '\n'.join('| ' + ' | '.join(str(c) for c in l) + ' |' for l in [entetes, sep, *lignes])
 
 
-def ecrire(base, journal):
-    SORTIE.mkdir(exist_ok=True)
+def ecrire(base, journal, sortie=SORTIE):
+    sortie = Path(sortie)
+    sortie.mkdir(parents=True, exist_ok=True)
     q = lambda sql: base.execute(sql).fetchall()
     date_arrete = q("SELECT valeur FROM parametre WHERE cle = 'date_arrete'")[0][0]
     nb_tiers, nb_factures = q('SELECT COUNT(*) FROM tiers')[0][0], q('SELECT COUNT(*) FROM facture')[0][0]
@@ -84,21 +85,21 @@ def ecrire(base, journal):
           '## 6. Qualité du référentiel tiers', '',
           _tableau(['Code', 'Défaut', 'Tiers', 'Fiches concernées'], [[x[0], x[1], x[2], x[3]] for x in qualite], droite=(2,)), '',
           'Le détail est dans `qualite-referentiel.csv`.', '']
-    (SORTIE / 'synthese.md').write_text('\n'.join(t), encoding='utf-8')
+    (sortie / 'synthese.md').write_text('\n'.join(t), encoding='utf-8')
 
-    _csv('file-de-travail.csv',
+    ecrire_csv(sortie, 'file-de-travail.csv',
          ['paiement_id', 'date_comptable', 'montant_eur', 'payeur', 'iban_payeur', 'reference_ou_libelle', 'code', 'motif',
           'signalements', 'equipe', 'detail', 'detail_signalements', 'action'],
          [[r[0], r[1], euros(r[2]), *r[3:]] for r in q(
              """SELECT paiement_id, date_comptable, montant_cents, payeur_nom, payeur_iban, reference_ou_libelle, code, motif,
                        COALESCE(signalements, ''), equipe, detail, COALESCE(detail_signalements, ''), action
                 FROM v_file_de_travail ORDER BY equipe DESC, code, date_comptable""")])
-    _csv('factures-ouvertes.csv',
+    ecrire_csv(sortie, 'factures-ouvertes.csv',
          ['facture_id', 'tiers_id', 'raison_sociale', 'date_echeance', 'montant_eur', 'lettre_eur', 'propose_eur', 'retenu_conformite_eur', 'reste_eur', 'etat', 'jours_retard', 'tranche_retard'],
          [[r[0], r[1], r[2], r[3], euros(r[4]), euros(r[5]), euros(r[6]), euros(r[7]), euros(r[8]), r[9], max(r[10], 0), r[11]] for r in q(
              """SELECT facture_id, tiers_id, raison_sociale, date_echeance, montant_cents, recu_cents, propose_cents, retenu_cents, reste_cents, etat, jours_retard, tranche_retard
                 FROM v_facture_etat WHERE reste_cents > 0 ORDER BY jours_retard DESC""")])
-    _csv('qualite-referentiel.csv', ['tiers_id', 'raison_sociale', 'code', 'defaut', 'detail', 'action'],
+    ecrire_csv(sortie, 'qualite-referentiel.csv', ['tiers_id', 'raison_sociale', 'code', 'defaut', 'detail', 'action'],
          q("""SELECT q.tiers_id, t.raison_sociale, q.code, m.libelle, q.detail, m.action FROM qualite_referentiel q
               JOIN tiers t ON t.tiers_id = q.tiers_id JOIN motif m ON m.code = q.code ORDER BY q.code, q.tiers_id"""))
     return {'credits': nb_credits, 'familles': familles}

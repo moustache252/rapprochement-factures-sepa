@@ -1,5 +1,6 @@
-"""Contrôles de forme : IBAN, référence structurée RF, numéros de facture dans un libellé."""
+"""Contrôles de forme : IBAN, référence structurée RF, numéros de facture dans un libellé, noms à comparer."""
 import re
+import unicodedata
 
 
 def _en_nombre(texte):
@@ -30,3 +31,15 @@ _NUMERO = re.compile(r'FAC[\s\-_/.]*(20\d{2})[\s\-_/.]*(\d{5})(?!\d)', re.IGNORE
 def numeros_de_facture(libelle):
     """Les numéros de facture cités dans un libellé libre, sous leur forme normalisée FAC-AAAA-NNNNN."""
     return sorted({f'FAC-{annee}-{numero}' for annee, numero in _NUMERO.findall(libelle or '')})
+
+
+_LETTRES_DOUBLES = str.maketrans({'œ': 'oe', 'Œ': 'OE', 'æ': 'ae', 'Æ': 'AE', 'ø': 'o', 'Ø': 'O'})
+
+
+def nom_comparable(nom):
+    """Le nom réduit à ses lettres et chiffres, en majuscules et sans accent.
+
+    La banque écrit « MEROSTBAN ÉNERGIE S.À R.L. », le référentiel « Merostban Énergie S.à r.l. » : même clé.
+    """
+    sans_accent = unicodedata.normalize('NFKD', (nom or '').translate(_LETTRES_DOUBLES))
+    return re.sub(r'[^A-Z0-9]', '', sans_accent.upper())
