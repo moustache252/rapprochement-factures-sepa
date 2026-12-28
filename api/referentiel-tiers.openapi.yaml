@@ -1,0 +1,116 @@
+openapi: 3.0.3
+info:
+  title: Référentiel tiers
+  version: 1.0.0
+  description: >
+    Contrat d'interface entre le référentiel tiers et le moteur de rapprochement.
+    Le moteur lit le référentiel une fois par jour, avant de traiter le relevé bancaire.
+    Il a besoin, pour chaque tiers, du compte connu (IBAN) et du statut KYC.
+servers:
+  - url: http://localhost:8080
+    description: Serveur d'essai (api/serveur_mock.py)
+paths:
+  /tiers:
+    get:
+      summary: Liste des tiers
+      parameters:
+        - name: statut_kyc
+          in: query
+          required: false
+          description: Ne renvoie que les tiers à ce statut
+          schema:
+            $ref: '#/components/schemas/StatutKyc'
+      responses:
+        '200':
+          description: Les tiers demandés
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total, tiers]
+                properties:
+                  total:
+                    type: integer
+                    example: 60
+                  tiers:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Tiers'
+        '400':
+          description: Valeur de filtre inconnue
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+  /tiers/{tiers_id}:
+    get:
+      summary: Un tiers
+      parameters:
+        - name: tiers_id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^T[0-9]{4}$'
+            example: T0001
+      responses:
+        '200':
+          description: Le tiers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tiers'
+        '404':
+          description: Aucun tiers ne porte cet identifiant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+components:
+  schemas:
+    StatutKyc:
+      type: string
+      enum: [valide, en_revue, expire, bloque]
+      description: >
+        valide = dossier à jour ; en_revue = revue en cours, le tiers reste actif ;
+        expire = revue non faite à l'échéance ; bloque = décision de la conformité.
+    Tiers:
+      type: object
+      required: [tiers_id, raison_sociale, pays, iban, statut_kyc]
+      properties:
+        tiers_id:
+          type: string
+          example: T0001
+        raison_sociale:
+          type: string
+        pays:
+          type: string
+          description: Code pays ISO 3166-1 alpha-2
+          example: LU
+        iban:
+          type: string
+          description: Compte depuis lequel le tiers paie d'habitude
+        bic:
+          type: string
+          description: Peut être vide (défaut de qualité Q04)
+        statut_kyc:
+          $ref: '#/components/schemas/StatutKyc'
+        niveau_risque:
+          type: string
+          enum: [faible, moyen, eleve]
+          description: Fixe la fréquence de revue (36, 24 ou 12 mois)
+        date_derniere_revue:
+          type: string
+          format: date
+        date_prochaine_revue:
+          type: string
+          format: date
+    Erreur:
+      type: object
+      required: [erreur, message]
+      properties:
+        erreur:
+          type: string
+          example: tiers_introuvable
+        message:
+          type: string

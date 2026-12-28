@@ -1,0 +1,124 @@
+﻿Issue Key;Issue Type;Summary;Epic Name;Priority;Story Points;Description;Acceptance Criteria;Business Rules;Test Cases;Depends On
+US-01;Story;Charger le relevé de la banque;Epic A. Intégrer les relevés bancaires;Must;3;En tant que trésorier, je veux déposer le relevé camt.053 tel que la banque le fournit, afin de ne plus l'envoyer par e-mail ni le faire recopier.;"Étant donné un relevé camt.053 valide
+Quand il est chargé
+Alors chaque écriture est enregistrée avec son montant, son sens, sa date, le nom et le compte du payeur, sa référence structurée et son libellé
+
+Étant donné une écriture au débit
+Quand le relevé est traité
+Alors elle reçoit le résultat HORS et n'est affectée à aucune facture";HORS;CT-01, CT-02;aucune
+US-02;Story;Refuser un relevé douteux;Epic A. Intégrer les relevés bancaires;Must;5;En tant que trésorier, je veux qu'un relevé incomplet, modifié ou déjà chargé soit refusé en entier, afin qu'aucun paiement ne soit compté deux fois ni oublié.;"Étant donné un relevé déjà chargé
+Quand il est présenté une seconde fois
+Alors il est rejeté et aucune écriture n'est ajoutée
+
+Étant donné un relevé dont le solde d'ouverture, plus les crédits, moins les débits, ne donne pas le solde de clôture
+Quand il est présenté
+Alors il est rejeté et aucune de ses écritures n'est chargée
+
+Étant donné un relevé dont le solde d'ouverture ne reprend pas la clôture du relevé précédent
+Quand il est présenté
+Alors il est rejeté avec le motif « rupture de chaîne »
+
+Étant donné un fichier XML qui n'est pas un camt.053
+Quand il est présenté
+Alors il est rejeté avec le motif « format inattendu »";CR-01, CR-02, CR-03, CR-04;CT-03, CT-04, CT-05, CT-06;US-01
+US-03;Story;Rapprocher par la référence structurée;Epic B. Rapprocher automatiquement;Must;3;En tant que gestionnaire de la comptabilité clients, je veux qu'un paiement qui porte la référence RF d'une facture et son montant exact soit lettré sans moi, afin de garder mon temps pour les cas qui demandent une décision.;"Étant donné une facture ouverte de 1 250,00 EUR dont la référence est RF21FAC202600001
+Quand un paiement de 1 250,00 EUR arrive avec cette référence structurée
+Alors la facture est soldée et le paiement reçoit le résultat RG-01
+
+Étant donné une référence structurée dont la clé de contrôle est fausse
+Quand le paiement est traité
+Alors la référence n'est pas utilisée pour chercher une facture";RG-01;CT-07, CT-08;US-01
+US-04;Story;Rapprocher par le numéro de facture écrit dans le libellé;Epic B. Rapprocher automatiquement;Must;3;En tant que gestionnaire, je veux que le numéro de facture soit reconnu dans le libellé libre, quelle que soit la façon dont le client l'a écrit, afin de rapprocher aussi les clients qui n'utilisent pas la référence structurée.;"Étant donné une facture ouverte FAC-2026-00123
+Quand un paiement du montant exact arrive avec le libellé « fact. n° fac 2026 00123 merci »
+Alors la facture est soldée et le paiement reçoit le résultat RG-02
+
+Étant donné les écritures « FAC-2026-00123 », « FAC202600123 » et « FAC/2026/00123 »
+Quand le libellé est lu
+Alors les trois donnent le numéro FAC-2026-00123";RG-02;CT-09;US-01
+US-05;Story;Rapprocher un paiement groupé;Epic B. Rapprocher automatiquement;Should;5;En tant que gestionnaire, je veux qu'un virement qui règle plusieurs factures soit réparti entre elles, afin de ne plus le faire à la main.;"Étant donné deux factures ouvertes de 800,00 EUR et 1 200,00 EUR
+Quand un paiement de 2 000,00 EUR arrive et cite les deux numéros
+Alors les deux factures sont soldées et le paiement reçoit le résultat RG-03
+
+Étant donné les deux mêmes factures
+Quand un paiement de 1 850,00 EUR arrive et cite les deux numéros
+Alors rien n'est affecté et le paiement reçoit l'anomalie A08";RG-03, A08;CT-10, CT-11;US-04
+US-06;Story;Proposer une facture quand le paiement n'a pas de référence;Epic B. Rapprocher automatiquement;Should;5;En tant que gestionnaire, je veux que le moteur me propose la facture quand le compte du payeur et le montant ne laissent qu'une possibilité, afin de valider d'un geste au lieu de chercher.;"Étant donné un paiement sans référence, venu du compte connu d'un tiers
+Et une seule facture ouverte de ce tiers a ce montant restant dû
+Quand le paiement est traité
+Alors il reçoit le résultat RG-04 et la facture est proposée
+Et la facture reste ouverte tant que la proposition n'est pas validée
+
+Étant donné un paiement sans référence, venu du compte connu d'un tiers
+Et deux factures ouvertes de ce tiers ont ce montant
+Quand le paiement est traité
+Alors aucune facture n'est proposée et le paiement reçoit l'anomalie A07B";RG-04, A07B;CT-12, CT-28;US-03, US-04
+US-07;Story;Distinguer le paiement partiel et le trop-perçu;Epic C. Traiter les anomalies;Must;5;En tant que gestionnaire, je veux savoir tout de suite qu'un client a payé moins ou plus que ce qu'il devait, afin de le relancer pour le solde ou de lui rendre le surplus.;"Étant donné une facture ouverte de 1 000,00 EUR
+Quand un paiement de 600,00 EUR la cite
+Alors 600,00 EUR sont affectés, la facture est partiellement payée et le paiement reçoit l'anomalie A01
+
+Étant donné cette facture sur laquelle 600,00 EUR ont été reçus
+Quand un second paiement de 400,00 EUR la cite
+Alors la facture est soldée et le second paiement est rapproché normalement
+
+Étant donné une facture ouverte de 1 000,00 EUR
+Quand un paiement de 1 080,00 EUR la cite
+Alors 1 000,00 EUR sont affectés, la facture est soldée et le paiement reçoit l'anomalie A02";A01, A02;CT-13, CT-14, CT-15;US-03
+US-08;Story;Repérer une facture payée deux fois;Epic C. Traiter les anomalies;Must;2;En tant que gestionnaire, je veux qu'un second paiement sur une facture déjà soldée soit mis de côté, afin de le rembourser avant que le client ne le réclame.;"Étant donné une facture soldée par un premier paiement
+Quand un second paiement la cite
+Alors rien n'est affecté et le second paiement reçoit l'anomalie A03";A03;CT-16;US-03
+US-09;Story;Traiter une référence fausse, avec la facture probable;Epic C. Traiter les anomalies;Should;3;En tant que gestionnaire, je veux que le moteur me dise pourquoi une référence est rejetée et quelle facture le client a sans doute voulu payer, afin de corriger sans appeler le client quand c'est évident.;"Étant donné un paiement qui cite un numéro de facture inexistant
+Quand il est traité
+Alors il reçoit l'anomalie A04 et le détail indique « facture inconnue »
+
+Étant donné un paiement dont la référence RF a une clé de contrôle fausse
+Quand il est traité
+Alors il reçoit l'anomalie A04 et le détail indique « clé de contrôle RF fausse »
+
+Étant donné un paiement en anomalie A04 venu du compte connu d'un tiers
+Et une facture de ce tiers a ce montant restant dû
+Quand la file de travail est produite
+Alors le détail nomme cette facture comme facture probable";A04;CT-17, CT-18;US-03, US-04
+US-10;Story;Isoler les paiements non identifiés;Epic C. Traiter les anomalies;Must;3;En tant que gestionnaire, je veux séparer le paiement dont je connais le tiers de celui dont je ne sais rien, afin de savoir à qui poser la question.;"Étant donné un paiement sans référence dont le compte n'est pas dans le référentiel
+Quand il est traité
+Alors il reçoit l'anomalie A07
+
+Étant donné un paiement sans référence, venu du compte d'un tiers connu, d'un montant qui ne correspond à aucune facture ouverte
+Quand il est traité
+Alors il reçoit l'anomalie A07B et le détail nomme le tiers";A07, A07B;CT-19, CT-20;US-06
+US-11;Story;Signaler un paiement venu d'un autre compte;Epic D. Référentiel tiers et conformité;Should;2;En tant que gestionnaire, je veux savoir qu'un client a payé depuis un compte que nous ne connaissons pas, afin de le faire confirmer et de mettre le référentiel à jour.;"Étant donné un paiement qui cite une facture et son montant exact
+Et le compte du payeur diffère du compte connu du tiers
+Quand il est traité
+Alors la facture est lettrée et le paiement porte le signalement A05";A05;CT-21;US-03, US-16
+US-12;Story;Soumettre à la conformité le paiement d'un tiers à risque;Epic D. Référentiel tiers et conformité;Must;3;En tant que responsable de la conformité, je veux voir tout paiement d'un tiers dont le KYC est expiré ou bloqué avant qu'il soit lettré, afin de décider en connaissance de cause.;"Étant donné un tiers au statut KYC « expire » ou « bloque »
+Quand un paiement est relié à l'une de ses factures
+Alors le paiement porte le signalement A06 et figure dans la file de la conformité
+Et la facture n'est pas lettrée tant que la conformité n'a pas validé
+
+Étant donné un tiers au statut KYC « en_revue »
+Quand un paiement est relié à l'une de ses factures
+Alors le paiement n'est pas signalé";A06;CT-22;US-03, US-16
+US-13;Story;Contrôler la qualité du référentiel tiers;Epic D. Référentiel tiers et conformité;Should;5;En tant que responsable du référentiel tiers, je veux la liste des fiches en défaut à chaque traitement, afin de corriger les données avant qu'elles ne faussent un rapprochement ou une revue.;"Étant donné une fiche dont l'IBAN a une clé de contrôle fausse
+Quand le référentiel est contrôlé
+Alors la fiche est listée avec le défaut Q01
+
+Étant donné deux fiches qui portent le même IBAN
+Quand le référentiel est contrôlé
+Alors les deux fiches sont listées avec le défaut Q02, chacune nommant l'autre
+
+Étant donné une fiche au statut « valide » dont la date de prochaine revue est passée
+Quand le référentiel est contrôlé
+Alors la fiche est listée avec le défaut Q03 et le nombre de jours de retard";Q01, Q02, Q03, Q04;CT-23;US-16
+US-16;Story;Lire le référentiel tiers par son API;Epic D. Référentiel tiers et conformité;Should;3;En tant que responsable du référentiel tiers, je veux que le moteur lise les fiches par l'API plutôt que dans une copie, afin qu'il travaille toujours sur les données du jour.;"Étant donné l'API du référentiel en service
+Quand le moteur est lancé avec son adresse
+Alors il charge les tiers par GET /tiers
+Et les résultats sont les mêmes qu'avec le fichier";aucune;CT-26;aucune
+US-14;Story;Suivre les indicateurs et le bouclage;Epic E. Piloter;Must;3;En tant que responsable administratif et financier, je veux la part des paiements rapprochés, proposés et en anomalie, et la preuve que le total retombe, afin de piloter l'encaissement et de signer la clôture.;"Étant donné un traitement terminé
+Quand la synthèse est produite
+Alors elle donne le nombre et le montant des encaissements par règle et par motif
+Et le total encaissé est égal à la somme du lettré, du proposé, du retenu par la conformité et de l'en-attente, au centime";aucune;CT-24;US-03 à US-10
+US-15;Story;Suivre la balance âgée;Epic E. Piloter;Should;2;En tant que responsable de la comptabilité clients, je veux le reste dû classé par ancienneté du retard, afin de relancer d'abord les factures les plus anciennes.;"Étant donné une date d'arrêté
+Quand la balance âgée est produite
+Alors chaque facture non soldée est dans une tranche : non échue, 1 à 30 jours, 31 à 60 jours, plus de 60 jours
+Et le total des tranches est égal au reste dû";aucune;CT-25;US-14
+US-17;Story;Valider ou refuser une proposition depuis un écran;Reporté après la version 1;Won't (version 1);8;En tant que gestionnaire, je veux valider ou refuser une proposition depuis un écran, afin de ne plus passer par un fichier.;;RG-04;à écrire;US-06
+US-18;Story;Écrire les lettrages dans l'outil de facturation;Reporté après la version 1;Won't (version 1);8;En tant que gestionnaire, je veux que les lettrages automatiques soient écrits dans l'outil de facturation, afin de supprimer la dernière saisie manuelle.;;RG-01, RG-02, RG-03;à écrire;US-03, US-04, US-05

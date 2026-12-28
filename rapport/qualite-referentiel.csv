@@ -1,0 +1,11 @@
+﻿tiers_id;raison_sociale;code;defaut;detail;action
+T0005;Merostban Énergie S.à r.l.;Q01;IBAN invalide (clé de contrôle);IBAN enregistré : LU797846686569079547;Corriger l'IBAN à partir d'un RIB du tiers
+T0015;Rosval Conseil SRL;Q01;IBAN invalide (clé de contrôle);IBAN enregistré : BE85929406939842;Corriger l'IBAN à partir d'un RIB du tiers
+T0031;Cormosard Santé SA;Q02;Doublon : même IBAN sur plusieurs tiers;Même IBAN que T0060 (CORMOSARD SANTÉ SA);Fusionner les fiches
+T0060;CORMOSARD SANTÉ SA;Q02;Doublon : même IBAN sur plusieurs tiers;Même IBAN que T0031 (Cormosard Santé SA);Fusionner les fiches
+T0025;Valkir Industrie S.à r.l.;Q03;Revue KYC dépassée, statut encore « valide »;Revue prévue le 2026-10-12, en retard de 49 jours;"Lancer la revue ; passer le statut à « en revue »"
+T0028;Ardgar Distribution SAS;Q03;Revue KYC dépassée, statut encore « valide »;Revue prévue le 2026-06-23, en retard de 160 jours;"Lancer la revue ; passer le statut à « en revue »"
+T0029;Vinkir Distribution S.A.;Q03;Revue KYC dépassée, statut encore « valide »;Revue prévue le 2026-10-26, en retard de 35 jours;"Lancer la revue ; passer le statut à « en revue »"
+T0032;Falnex Transport SA;Q03;Revue KYC dépassée, statut encore « valide »;Revue prévue le 2026-08-14, en retard de 108 jours;"Lancer la revue ; passer le statut à « en revue »"
+T0006;Falsen Informatique SAS;Q04;BIC manquant;Pays FR;Compléter la fiche
+T0007;Dalbel Ingénierie SAS;Q04;BIC manquant;Pays FR;Compléter la fiche

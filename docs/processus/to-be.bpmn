@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_ToBe" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_ToBe">
+    <bpmn:participant id="Pool_ToBe" name="Encaissement des factures : processus cible" processRef="Processus_ToBe" />
+  </bpmn:collaboration>
+  <bpmn:process id="Processus_ToBe" name="Encaissement des factures : processus cible" isExecutable="false">
+    <bpmn:laneSet id="Couloirs_ToBe">
+      <bpmn:lane id="Couloir_Moteur" name="Moteur de rapprochement">
+        <bpmn:flowNodeRef>Debut</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Controler_Releve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Releve_Valide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fin_Rejet</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Appliquer_Regles</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Rapproche</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Controler_Tiers</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Kyc_Bloquant</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Lettrer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fin_Lettre</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Couloir_Conformite" name="Conformité">
+        <bpmn:flowNodeRef>Revoir_Kyc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Dossier_Valide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fin_Bloque</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Couloir_Comptabilite" name="Comptabilité clients">
+        <bpmn:flowNodeRef>Traiter_File</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Facture_Identifiee</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Contacter</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fin_Attente</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Debut" name="Relevé camt.053 reçu">
+      <bpmn:outgoing>Flux_01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Message_Debut" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Controler_Releve" name="Contrôler le relevé (format, doublon, soldes)">
+      <bpmn:incoming>Flux_01</bpmn:incoming>
+      <bpmn:outgoing>Flux_02</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Releve_Valide" name="Relevé valide ?">
+      <bpmn:incoming>Flux_02</bpmn:incoming>
+      <bpmn:outgoing>Flux_03</bpmn:outgoing>
+      <bpmn:outgoing>Flux_04</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Fin_Rejet" name="Relevé rejeté, trésorerie alertée">
+      <bpmn:incoming>Flux_04</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Appliquer_Regles" name="Appliquer les règles RG-01 à RG-04">
+      <bpmn:incoming>Flux_03</bpmn:incoming>
+      <bpmn:outgoing>Flux_05</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Rapproche" name="Rapproché automatiquement ?">
+      <bpmn:incoming>Flux_05</bpmn:incoming>
+      <bpmn:outgoing>Flux_06</bpmn:outgoing>
+      <bpmn:outgoing>Flux_07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Controler_Tiers" name="Contrôler le tiers (statut KYC, compte du payeur)">
+      <bpmn:incoming>Flux_06</bpmn:incoming>
+      <bpmn:incoming>Flux_16</bpmn:incoming>
+      <bpmn:outgoing>Flux_08</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Kyc_Bloquant" name="KYC expiré ou bloqué ?">
+      <bpmn:incoming>Flux_08</bpmn:incoming>
+      <bpmn:outgoing>Flux_09</bpmn:outgoing>
+      <bpmn:outgoing>Flux_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Lettrer" name="Lettrer la facture">
+      <bpmn:incoming>Flux_09</bpmn:incoming>
+      <bpmn:incoming>Flux_13</bpmn:incoming>
+      <bpmn:outgoing>Flux_11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Fin_Lettre" name="Paiement lettré">
+      <bpmn:incoming>Flux_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Revoir_Kyc" name="Revoir le dossier KYC du tiers">
+      <bpmn:incoming>Flux_10</bpmn:incoming>
+      <bpmn:outgoing>Flux_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Dossier_Valide" name="Dossier validé ?">
+      <bpmn:incoming>Flux_12</bpmn:incoming>
+      <bpmn:outgoing>Flux_13</bpmn:outgoing>
+      <bpmn:outgoing>Flux_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Fin_Bloque" name="Paiement bloqué">
+      <bpmn:incoming>Flux_14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Traiter_File" name="Traiter la file de travail (motif, facture probable)">
+      <bpmn:incoming>Flux_07</bpmn:incoming>
+      <bpmn:outgoing>Flux_15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Facture_Identifiee" name="Facture identifiée ?">
+      <bpmn:incoming>Flux_15</bpmn:incoming>
+      <bpmn:outgoing>Flux_16</bpmn:outgoing>
+      <bpmn:outgoing>Flux_17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Contacter" name="Contacter le tiers">
+      <bpmn:incoming>Flux_17</bpmn:incoming>
+      <bpmn:outgoing>Flux_18</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Fin_Attente" name="En attente de réponse">
+      <bpmn:incoming>Flux_18</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flux_01" sourceRef="Debut" targetRef="Controler_Releve" />
+    <bpmn:sequenceFlow id="Flux_02" sourceRef="Controler_Releve" targetRef="Releve_Valide" />
+    <bpmn:sequenceFlow id="Flux_03" name="oui" sourceRef="Releve_Valide" targetRef="Appliquer_Regles" />
+    <bpmn:sequenceFlow id="Flux_04" name="non" sourceRef="Releve_Valide" targetRef="Fin_Rejet" />
+    <bpmn:sequenceFlow id="Flux_05" sourceRef="Appliquer_Regles" targetRef="Rapproche" />
+    <bpmn:sequenceFlow id="Flux_06" name="oui" sourceRef="Rapproche" targetRef="Controler_Tiers" />
+    <bpmn:sequenceFlow id="Flux_07" name="non" sourceRef="Rapproche" targetRef="Traiter_File" />
+    <bpmn:sequenceFlow id="Flux_08" sourceRef="Controler_Tiers" targetRef="Kyc_Bloquant" />
+    <bpmn:sequenceFlow id="Flux_09" name="non" sourceRef="Kyc_Bloquant" targetRef="Lettrer" />
+    <bpmn:sequenceFlow id="Flux_10" name="oui" sourceRef="Kyc_Bloquant" targetRef="Revoir_Kyc" />
+    <bpmn:sequenceFlow id="Flux_11" sourceRef="Lettrer" targetRef="Fin_Lettre" />
+    <bpmn:sequenceFlow id="Flux_12" sourceRef="Revoir_Kyc" targetRef="Dossier_Valide" />
+    <bpmn:sequenceFlow id="Flux_13" name="oui" sourceRef="Dossier_Valide" targetRef="Lettrer" />
+    <bpmn:sequenceFlow id="Flux_14" name="non" sourceRef="Dossier_Valide" targetRef="Fin_Bloque" />
+    <bpmn:sequenceFlow id="Flux_15" sourceRef="Traiter_File" targetRef="Facture_Identifiee" />
+    <bpmn:sequenceFlow id="Flux_16" name="oui" sourceRef="Facture_Identifiee" targetRef="Controler_Tiers" />
+    <bpmn:sequenceFlow id="Flux_17" name="non" sourceRef="Facture_Identifiee" targetRef="Contacter" />
+    <bpmn:sequenceFlow id="Flux_18" sourceRef="Contacter" targetRef="Fin_Attente" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagramme_ToBe">
+    <bpmndi:BPMNPlane id="Plan_ToBe" bpmnElement="Collaboration_ToBe">
+      <bpmndi:BPMNShape id="Pool_ToBe_di" bpmnElement="Pool_ToBe" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1745" height="530" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Couloir_Moteur_di" bpmnElement="Couloir_Moteur" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1715" height="230" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Couloir_Conformite_di" bpmnElement="Couloir_Conformite" isHorizontal="true">
+        <dc:Bounds x="190" y="310" width="1715" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Couloir_Comptabilite_di" bpmnElement="Couloir_Comptabilite" isHorizontal="true">
+        <dc:Bounds x="190" y="460" width="1715" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Debut_di" bpmnElement="Debut">
+        <dc:Bounds x="297" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="245" y="173" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Controler_Releve_di" bpmnElement="Controler_Releve">
+        <dc:Bounds x="435" y="110" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Releve_Valide_di" bpmnElement="Releve_Valide" isMarkerVisible="true">
+        <dc:Bounds x="660" y="125" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="615" y="105" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fin_Rejet_di" bpmnElement="Fin_Rejet">
+        <dc:Bounds x="667" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="615" y="273" width="140" height="28" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Appliquer_Regles_di" bpmnElement="Appliquer_Regles">
+        <dc:Bounds x="805" y="110" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rapproche_di" bpmnElement="Rapproche" isMarkerVisible="true">
+        <dc:Bounds x="1030" y="125" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="985" y="91" width="140" height="28" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Controler_Tiers_di" bpmnElement="Controler_Tiers">
+        <dc:Bounds x="1175" y="110" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Kyc_Bloquant_di" bpmnElement="Kyc_Bloquant" isMarkerVisible="true">
+        <dc:Bounds x="1400" y="125" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1355" y="105" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lettrer_di" bpmnElement="Lettrer">
+        <dc:Bounds x="1545" y="110" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fin_Lettre_di" bpmnElement="Fin_Lettre">
+        <dc:Bounds x="1777" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1725" y="173" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Revoir_Kyc_di" bpmnElement="Revoir_Kyc">
+        <dc:Bounds x="1360" y="345" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Dossier_Valide_di" bpmnElement="Dossier_Valide" isMarkerVisible="true">
+        <dc:Bounds x="1585" y="360" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1460" y="404" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fin_Bloque_di" bpmnElement="Fin_Bloque">
+        <dc:Bounds x="1777" y="367" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1725" y="408" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Traiter_File_di" bpmnElement="Traiter_File">
+        <dc:Bounds x="990" y="495" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Facture_Identifiee_di" bpmnElement="Facture_Identifiee" isMarkerVisible="true">
+        <dc:Bounds x="1215" y="510" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1170" y="565" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Contacter_di" bpmnElement="Contacter">
+        <dc:Bounds x="1360" y="495" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fin_Attente_di" bpmnElement="Fin_Attente">
+        <dc:Bounds x="1592" y="517" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1540" y="558" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flux_01_di" bpmnElement="Flux_01">
+        <di:waypoint x="333" y="150" />
+        <di:waypoint x="435" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_02_di" bpmnElement="Flux_02">
+        <di:waypoint x="565" y="150" />
+        <di:waypoint x="660" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_03_di" bpmnElement="Flux_03">
+        <di:waypoint x="710" y="150" />
+        <di:waypoint x="805" y="150" />
+        <bpmndi:BPMNLabel><dc:Bounds x="718" y="130" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_04_di" bpmnElement="Flux_04">
+        <di:waypoint x="685" y="175" />
+        <di:waypoint x="685" y="232" />
+        <bpmndi:BPMNLabel><dc:Bounds x="693" y="183" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_05_di" bpmnElement="Flux_05">
+        <di:waypoint x="935" y="150" />
+        <di:waypoint x="1030" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_06_di" bpmnElement="Flux_06">
+        <di:waypoint x="1080" y="150" />
+        <di:waypoint x="1175" y="150" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1088" y="130" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_07_di" bpmnElement="Flux_07">
+        <di:waypoint x="1055" y="175" />
+        <di:waypoint x="1055" y="495" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1063" y="183" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_08_di" bpmnElement="Flux_08">
+        <di:waypoint x="1305" y="150" />
+        <di:waypoint x="1400" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_09_di" bpmnElement="Flux_09">
+        <di:waypoint x="1450" y="150" />
+        <di:waypoint x="1545" y="150" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1458" y="130" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_10_di" bpmnElement="Flux_10">
+        <di:waypoint x="1425" y="175" />
+        <di:waypoint x="1425" y="345" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1433" y="183" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_11_di" bpmnElement="Flux_11">
+        <di:waypoint x="1675" y="150" />
+        <di:waypoint x="1777" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_12_di" bpmnElement="Flux_12">
+        <di:waypoint x="1490" y="385" />
+        <di:waypoint x="1585" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_13_di" bpmnElement="Flux_13">
+        <di:waypoint x="1610" y="360" />
+        <di:waypoint x="1610" y="190" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1618" y="338" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_14_di" bpmnElement="Flux_14">
+        <di:waypoint x="1635" y="385" />
+        <di:waypoint x="1777" y="385" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1643" y="365" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_15_di" bpmnElement="Flux_15">
+        <di:waypoint x="1120" y="535" />
+        <di:waypoint x="1215" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_16_di" bpmnElement="Flux_16">
+        <di:waypoint x="1240" y="510" />
+        <di:waypoint x="1240" y="190" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1248" y="488" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_17_di" bpmnElement="Flux_17">
+        <di:waypoint x="1265" y="535" />
+        <di:waypoint x="1360" y="535" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1273" y="515" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_18_di" bpmnElement="Flux_18">
+        <di:waypoint x="1490" y="535" />
+        <di:waypoint x="1592" y="535" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

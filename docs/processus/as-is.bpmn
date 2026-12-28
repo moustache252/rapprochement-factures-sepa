@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_AsIs" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_AsIs">
+    <bpmn:participant id="Pool_AsIs" name="Encaissement des factures : processus actuel" processRef="Processus_AsIs" />
+  </bpmn:collaboration>
+  <bpmn:process id="Processus_AsIs" name="Encaissement des factures : processus actuel" isExecutable="false">
+    <bpmn:laneSet id="Couloirs_AsIs">
+      <bpmn:lane id="Couloir_Tresorerie" name="Trésorerie">
+        <bpmn:flowNodeRef>Debut</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Telecharger</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Envoyer</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Couloir_Comptabilite" name="Comptabilité clients">
+        <bpmn:flowNodeRef>Recopier</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Chercher</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Trouvee</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Lettrer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fin_Lettre</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Noter</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ecrire</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fin_Attente</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Debut" name="Relevé du jour disponible">
+      <bpmn:outgoing>Flux_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Telecharger" name="Télécharger le relevé sur le portail de la banque">
+      <bpmn:incoming>Flux_01</bpmn:incoming>
+      <bpmn:outgoing>Flux_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Envoyer" name="Envoyer le relevé par e-mail">
+      <bpmn:incoming>Flux_02</bpmn:incoming>
+      <bpmn:outgoing>Flux_03</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="Recopier" name="Recopier les lignes dans le fichier Excel de suivi">
+      <bpmn:incoming>Flux_03</bpmn:incoming>
+      <bpmn:outgoing>Flux_04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Chercher" name="Chercher la facture par le libellé ou le nom du client">
+      <bpmn:incoming>Flux_04</bpmn:incoming>
+      <bpmn:outgoing>Flux_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Trouvee" name="Facture trouvée ?">
+      <bpmn:incoming>Flux_05</bpmn:incoming>
+      <bpmn:outgoing>Flux_06</bpmn:outgoing>
+      <bpmn:outgoing>Flux_08</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Lettrer" name="Lettrer la facture dans l'outil de facturation">
+      <bpmn:incoming>Flux_06</bpmn:incoming>
+      <bpmn:outgoing>Flux_07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Fin_Lettre" name="Paiement lettré">
+      <bpmn:incoming>Flux_07</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Noter" name="Noter la ligne dans l'onglet « à identifier »">
+      <bpmn:incoming>Flux_08</bpmn:incoming>
+      <bpmn:outgoing>Flux_09</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Ecrire" name="Écrire au client pour savoir ce qu'il a payé">
+      <bpmn:incoming>Flux_09</bpmn:incoming>
+      <bpmn:outgoing>Flux_10</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Fin_Attente" name="En attente de réponse">
+      <bpmn:incoming>Flux_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flux_01" sourceRef="Debut" targetRef="Telecharger" />
+    <bpmn:sequenceFlow id="Flux_02" sourceRef="Telecharger" targetRef="Envoyer" />
+    <bpmn:sequenceFlow id="Flux_03" sourceRef="Envoyer" targetRef="Recopier" />
+    <bpmn:sequenceFlow id="Flux_04" sourceRef="Recopier" targetRef="Chercher" />
+    <bpmn:sequenceFlow id="Flux_05" sourceRef="Chercher" targetRef="Trouvee" />
+    <bpmn:sequenceFlow id="Flux_06" name="oui" sourceRef="Trouvee" targetRef="Lettrer" />
+    <bpmn:sequenceFlow id="Flux_07" sourceRef="Lettrer" targetRef="Fin_Lettre" />
+    <bpmn:sequenceFlow id="Flux_08" name="non" sourceRef="Trouvee" targetRef="Noter" />
+    <bpmn:sequenceFlow id="Flux_09" sourceRef="Noter" targetRef="Ecrire" />
+    <bpmn:sequenceFlow id="Flux_10" sourceRef="Ecrire" targetRef="Fin_Attente" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagramme_AsIs">
+    <bpmndi:BPMNPlane id="Plan_AsIs" bpmnElement="Collaboration_AsIs">
+      <bpmndi:BPMNShape id="Pool_AsIs_di" bpmnElement="Pool_AsIs" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1745" height="400" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Couloir_Tresorerie_di" bpmnElement="Couloir_Tresorerie" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1715" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Couloir_Comptabilite_di" bpmnElement="Couloir_Comptabilite" isHorizontal="true">
+        <dc:Bounds x="190" y="230" width="1715" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Debut_di" bpmnElement="Debut">
+        <dc:Bounds x="297" y="137" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="245" y="178" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Telecharger_di" bpmnElement="Telecharger">
+        <dc:Bounds x="435" y="115" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Envoyer_di" bpmnElement="Envoyer">
+        <dc:Bounds x="620" y="115" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Recopier_di" bpmnElement="Recopier">
+        <dc:Bounds x="805" y="260" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Chercher_di" bpmnElement="Chercher">
+        <dc:Bounds x="990" y="260" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Trouvee_di" bpmnElement="Trouvee" isMarkerVisible="true">
+        <dc:Bounds x="1215" y="275" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1170" y="255" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lettrer_di" bpmnElement="Lettrer">
+        <dc:Bounds x="1360" y="260" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fin_Lettre_di" bpmnElement="Fin_Lettre">
+        <dc:Bounds x="1592" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1540" y="323" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Noter_di" bpmnElement="Noter">
+        <dc:Bounds x="1360" y="375" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ecrire_di" bpmnElement="Ecrire">
+        <dc:Bounds x="1545" y="375" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fin_Attente_di" bpmnElement="Fin_Attente">
+        <dc:Bounds x="1777" y="397" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1725" y="438" width="140" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flux_01_di" bpmnElement="Flux_01">
+        <di:waypoint x="333" y="155" />
+        <di:waypoint x="435" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_02_di" bpmnElement="Flux_02">
+        <di:waypoint x="565" y="155" />
+        <di:waypoint x="620" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_03_di" bpmnElement="Flux_03">
+        <di:waypoint x="750" y="155" />
+        <di:waypoint x="777" y="155" />
+        <di:waypoint x="777" y="300" />
+        <di:waypoint x="805" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_04_di" bpmnElement="Flux_04">
+        <di:waypoint x="935" y="300" />
+        <di:waypoint x="990" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_05_di" bpmnElement="Flux_05">
+        <di:waypoint x="1120" y="300" />
+        <di:waypoint x="1215" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_06_di" bpmnElement="Flux_06">
+        <di:waypoint x="1265" y="300" />
+        <di:waypoint x="1360" y="300" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1273" y="280" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_07_di" bpmnElement="Flux_07">
+        <di:waypoint x="1490" y="300" />
+        <di:waypoint x="1592" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_08_di" bpmnElement="Flux_08">
+        <di:waypoint x="1240" y="325" />
+        <di:waypoint x="1240" y="415" />
+        <di:waypoint x="1360" y="415" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1248" y="333" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_09_di" bpmnElement="Flux_09">
+        <di:waypoint x="1490" y="415" />
+        <di:waypoint x="1545" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flux_10_di" bpmnElement="Flux_10">
+        <di:waypoint x="1675" y="415" />
+        <di:waypoint x="1777" y="415" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
